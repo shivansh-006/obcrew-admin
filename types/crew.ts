@@ -93,3 +93,76 @@ export interface CrewRosterQueryParams {
   onboardingType?: CrewOnboardingFilter;
   search?: string;
 }
+
+export interface CrewProfileDocument {
+  id: string;
+  docType: string;
+  status: string;
+  rejectionReason: string | null;
+  isLocked: boolean;
+  fileUrl: string;
+  docUrl: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface CrewDetailsVendor {
+  id: string;
+  companyName: string;
+  tradeName: string | null;
+  status: string;
+  city?: string | null;
+}
+
+export interface CrewVehicleInfo {
+  registrationNumber?: string | null;
+  make?: string | null;
+  model?: string | null;
+  type?: string | null;
+}
+
+export interface CrewDetails {
+  id: string;
+  userId: string;
+  fullName: string | null;
+  profilePhotoUrl?: string | null;
+  avgRating: string | number | null;
+  totalJobsCompleted: number | null;
+  serviceType: CrewServiceType;
+  kycStatus: string;
+  isOnline: boolean;
+  isBusy: boolean;
+  submittedAt: string | null;
+  verifiedAt: string | null;
+  rejectionReason: string | null;
+  suspensionReason?: string | null;
+  suspendedAt?: string | null;
+  onboardingType: CrewOnboardingType;
+  vendorProfileId: string | null;
+  vendorProfile?: CrewDetailsVendor | null;
+  vehicle?: CrewVehicleInfo | null;
+  createdAt: string;
+  updatedAt?: string;
+  user: {
+    id: string;
+    email: string | null;
+    phoneNumber: string | null;
+    isActive: boolean;
+  };
+  documents: CrewProfileDocument[];
+}
+
+export type UpdateCrewStatusPayload =
+  | { isActive: false; suspensionReason: string }
+  | { isActive: true };
+
+export interface UpdateCrewStatusResponse {
+  id: string;
+  userId: string;
+  isActive: boolean;
+  isOnline: boolean;
+  isBusy: boolean;
+  suspensionReason: string | null;
+  suspendedAt: string | null;
+  suspendedById: string | null;
+}

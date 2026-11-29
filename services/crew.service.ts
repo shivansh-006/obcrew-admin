@@ -1,7 +1,10 @@
 import type {
+  CrewDetails,
   CrewRosterItem,
   CrewRosterQueryParams,
   PaginatedCrewResponse,
+  UpdateCrewStatusPayload,
+  UpdateCrewStatusResponse,
 } from '@/types/crew';
 
 const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
@@ -97,5 +100,157 @@ function isCrewRosterItem(value: unknown): value is CrewRosterItem {
     (user.phoneNumber === null || typeof user.phoneNumber === 'string') &&
     (user.email === null || typeof user.email === 'string') &&
     Array.isArray(item.documents)
+  );
+}
+
+/** Fetch complete profile details for a single crew member via GET /admin/crew/:id. */
+export async function fetchCrewDetails(
+  token: string,
+  crewId: string,
+  signal?: AbortSignal,
+): Promise<CrewDetails> {
+  const response = await fetch(
+    `${BACKEND_URL.replace(/\/$/, '')}/admin/crew/${encodeURIComponent(crewId)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      signal,
+    },
+  );
+
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('AUTHENTICATION');
+    }
+    if (response.status === 404) {
+      throw new Error('NOT_FOUND');
+    }
+    let message = 'CREW_DETAILS_FETCH';
+    try {
+      const errBody = (await response.json()) as { message?: string | string[] };
+      if (typeof errBody?.message === 'string' && errBody.message.trim()) {
+        message = errBody.message;
+      } else if (Array.isArray(errBody?.message) && errBody.message.length > 0) {
+        message = errBody.message.join(', ');
+      }
+    } catch {
+      // Ignore JSON parse failure on non-JSON error responses.
+    }
+    throw new Error(message);
+  }
+
+  const result: unknown = await response.json();
+  if (!isCrewDetails(result)) {
+    throw new Error('INVALID_RESPONSE');
+  }
+
+  return result;
+}
+
+/** Fetch a secured KYC document with Bearer auth and open it in a new browser tab. */
+export async function openSecuredCrewDocument(token: string, fileUrl: string): Promise<void> {
+  const normalizedUrl = fileUrl.startsWith('http')
+    ? fileUrl
+    : `${BACKEND_URL.replace(/\/$/, '')}${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
+
+  const response = await fetch(normalizedUrl, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('AUTHENTICATION');
+    }
+    throw new Error('DOCUMENT_FETCH');
+  }
+
+  const blob = await response.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  window.open(objectUrl, '_blank', 'noopener,noreferrer');
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
+}
+
+function isCrewDetails(value: unknown): value is CrewDetails {
+  if (!value || typeof value !== 'object') return false;
+  const item = value as Record<string, unknown>;
+  const user = item.user as Record<string, unknown> | null | undefined;
+  return (
+    typeof item.id === 'string' &&
+    typeof item.userId === 'string' &&
+    (item.fullName === null || typeof item.fullName === 'string') &&
+    (item.serviceType === 'DRIVER' || item.serviceType === 'MECHANIC') &&
+    typeof item.kycStatus === 'string' &&
+    typeof item.isOnline === 'boolean' &&
+    typeof item.isBusy === 'boolean' &&
+    !!user &&
+    typeof user === 'object' &&
+    typeof user.id === 'string' &&
+    typeof user.isActive === 'boolean' &&
+    Array.isArray(item.documents)
+  );
+}
+
+/** Suspend or reactivate a crew member account via PATCH /admin/crew/:id/status. */
+export async function updateCrewAccountStatus(
+  token: string,
+  crewId: string,
+  payload: UpdateCrewStatusPayload,
+): Promise<UpdateCrewStatusResponse> {
+  const body = payload.isActive
+    ? { isActive: true }
+    : { isActive: false, suspensionReason: payload.suspensionReason.trim() };
+
+  const response = await fetch(
+    `${BACKEND_URL.replace(/\/$/, '')}/admin/crew/${encodeURIComponent(crewId)}/status`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
+    },
+  );
+
+  if (!response.ok) {
+    if (response.status === 401 || response.status === 403) {
+      throw new Error('AUTHENTICATION');
+    }
+    if (response.status === 404) {
+      throw new Error('NOT_FOUND');
+    }
+    let message = 'CREW_STATUS_UPDATE_FAILED';
+    try {
+      const errBody = (await response.json()) as { message?: string | string[] };
+      if (typeof errBody?.message === 'string' && errBody.message.trim()) {
+        message = errBody.message;
+      } else if (Array.isArray(errBody?.message) && errBody.message.length > 0) {
+        message = errBody.message.join(', ');
+      }
+    } catch {
+      // Ignore JSON parse failure on non-JSON error responses.
+    }
+    throw new Error(message);
+  }
+
+  const result: unknown = await response.json();
+  if (!isUpdateCrewStatusResponse(result)) {
+    throw new Error('INVALID_RESPONSE');
+  }
+  return result;
+}
+
+function isUpdateCrewStatusResponse(value: unknown): value is UpdateCrewStatusResponse {
+  if (!value || typeof value !== 'object') return false;
+  const res = value as Record<string, unknown>;
+  return (
+    typeof res.id === 'string' &&
+    typeof res.userId === 'string' &&
+    typeof res.isActive === 'boolean' &&
+    typeof res.isOnline === 'boolean' &&
+    typeof res.isBusy === 'boolean'
   );
 }
