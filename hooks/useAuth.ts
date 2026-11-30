@@ -1,6 +1,6 @@
 'use client';
 
-import { useAuthStore, AdminUser, PlatformRole, AUTH_STORAGE_KEYS } from '@/store/auth.store';
+import { useAuthStore, AdminUser, PlatformRole, AUTH_STORAGE_KEYS, ALLOWED_OBCREW_ROLES } from '@/store/auth.store';
 import { BACKEND_BASE_URL } from '@/lib/api/client';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
@@ -69,6 +69,14 @@ export function useAuth() {
     }
 
     const u = authData.user || {};
+    const userRole = (u.role || '') as PlatformRole;
+
+    if (!ALLOWED_OBCREW_ROLES.includes(userRole)) {
+      throw new Error(
+        `Access Denied: Your account role (${userRole || 'UNKNOWN'}) is not authorized for the ObCrew Operations Dashboard. Please log in at the ObPark Admin panel.`
+      );
+    }
+
     const fullName =
       u.name ||
       [u.firstName, u.lastName].filter(Boolean).join(' ').trim() ||
@@ -78,7 +86,7 @@ export function useAuth() {
       id: u.id || 'admin-1',
       name: fullName,
       email: u.email || email,
-      role: u.role || 'ADMIN_OBCREW',
+      role: userRole,
       phoneNumber: u.phoneNumber,
       vendorId: u.vendorId,
     };

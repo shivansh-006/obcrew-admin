@@ -1,7 +1,8 @@
 import { useAuthStore } from '@/store/auth.store';
 
-export const BACKEND_BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001';
+export const BACKEND_BASE_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3001'
+).replace(/\/+$/, '');
 
 export class ApiClientError extends Error {
   status: number;
@@ -109,7 +110,8 @@ export async function apiClient<T>(
   const { params, headers, skipAuthRefresh, ...customConfig } = options;
   let token = getAuthToken();
 
-  let url = `${BACKEND_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
+  const cleanEndpoint = endpoint.replace(/^\/+/, '');
+  let url = `${BACKEND_BASE_URL}/${cleanEndpoint}`;
 
   if (params) {
     const searchParams = new URLSearchParams();

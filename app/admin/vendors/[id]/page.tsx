@@ -153,11 +153,13 @@ export default function VendorAgencyDetailsPage() {
   const agencyError = agencyQuery.error instanceof Error ? agencyQuery.error.message : '';
 
   // Authoritative Backend: PATCH /admin/vendors/:id/verify
-  // Roles: ADMIN_OBPARK, SUPER_ADMIN_OBPARK
+  // Roles: ADMIN_OBPARK, SUPER_ADMIN_OBPARK, ADMIN_OBCREW, SUPER_ADMIN_OBCREW, SUPER_ADMIN
   const isAuthorizedForVerification =
     user?.role === 'ADMIN_OBPARK' ||
     user?.role === 'SUPER_ADMIN_OBPARK' ||
-    user?.role === 'SUPERADMIN'; // Legacy alias
+    user?.role === 'ADMIN_OBCREW' ||
+    user?.role === 'SUPER_ADMIN_OBCREW' ||
+    user?.role === 'SUPER_ADMIN';
 
   const statusMutation = useMutation({
     mutationFn: async ({

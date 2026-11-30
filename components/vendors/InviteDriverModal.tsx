@@ -5,6 +5,7 @@ import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { useMutation } from '@tanstack/react-query';
 import { AlertTriangle, LoaderCircle, ShieldAlert, X } from 'lucide-react';
+import { microgrammaBold } from '@/lib/fonts';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 
 async function inviteAgencyDriver(vendorId: string, phoneNumber: string): Promise<void> {
@@ -86,10 +87,10 @@ export function InviteDriverModal({
     >
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl focus:outline-none">
-          <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#CAEDE6]/60 bg-white p-6 shadow-2xl focus:outline-none">
+          <div className="flex items-start justify-between gap-4 border-b border-[#CAEDE6]/60 pb-4">
             <div>
-              <Dialog.Title className="text-sm font-bold text-slate-900">
+              <Dialog.Title className={`${microgrammaBold.className} text-sm font-bold text-gray-900`}>
                 Link Driver to Agency Fleet
               </Dialog.Title>
               <Dialog.Description className="mt-0.5 text-xs text-slate-500">

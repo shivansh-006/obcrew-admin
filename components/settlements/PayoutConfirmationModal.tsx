@@ -72,17 +72,17 @@ export function PayoutConfirmationModal({
   const isVendor = recipient.type === 'VENDOR';
 
   // Role permissions:
-  // Crew payout requires: ADMIN_OBCREW or SUPER_ADMIN_OBCREW
+  // Crew payout requires: ADMIN_OBCREW, SUPER_ADMIN_OBCREW, or SUPER_ADMIN
   const isAuthorizedForCrew =
     user?.role === 'ADMIN_OBCREW' ||
     user?.role === 'SUPER_ADMIN_OBCREW' ||
-    user?.role === 'SUPERADMIN'; // Legacy alias
+    user?.role === 'SUPER_ADMIN';
 
-  // Vendor payout requires: ADMIN_OBPARK or SUPER_ADMIN_OBPARK
+  // Vendor payout requires: ADMIN_OBPARK, SUPER_ADMIN_OBPARK, or SUPER_ADMIN
   const isAuthorizedForVendor =
     user?.role === 'ADMIN_OBPARK' ||
     user?.role === 'SUPER_ADMIN_OBPARK' ||
-    user?.role === 'SUPERADMIN'; // Legacy alias
+    user?.role === 'SUPER_ADMIN';
 
   const isCurrentActionAuthorized = isCrew ? isAuthorizedForCrew : isAuthorizedForVendor;
 
@@ -168,18 +168,18 @@ export function PayoutConfirmationModal({
       aria-modal="true"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
     >
-      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#CAEDE6]/60 bg-white">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#074139] text-[#95D0CC] flex items-center justify-center shadow-sm">
+            <div className="h-9 w-9 rounded-xl bg-[#074139] text-[#95D0CC] flex items-center justify-center shadow-xs">
               {isCrew ? <UserCheck className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
             </div>
             <div>
-              <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900 tracking-wide`}>
+              <h3 className={`${microgrammaBold.className} text-sm font-bold text-gray-900 tracking-wide`}>
                 Record External Disbursal
               </h3>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-gray-400">
                 {isCrew ? 'Crew Payout Ledger Record' : 'Fleet Agency Retainer Settlement Record'}
               </p>
             </div>
@@ -187,7 +187,7 @@ export function PayoutConfirmationModal({
           <button
             onClick={handleClose}
             disabled={isPending}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors disabled:opacity-40"
+            className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-[#E6F5F2]/40 transition-colors disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -266,7 +266,7 @@ export function PayoutConfirmationModal({
                     <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
                       Net Payable
                     </span>
-                    <span className={`${microgrammaBold.className} text-lg font-bold text-emerald-700 block mt-0.5`}>
+                    <span className="text-lg font-bold text-emerald-700 block mt-0.5">
                       {formatCurrency(recipient.pendingAmount)}
                     </span>
                     {recipient.pendingJobsCount !== undefined && (

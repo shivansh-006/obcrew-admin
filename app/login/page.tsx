@@ -23,6 +23,7 @@ function ObCrewLoginForm() {
   const { loginWithCredentials } = useAuth();
 
   const isSessionExpired = searchParams.get('expired') === '1';
+  const isUnauthorized = searchParams.get('unauthorized') === '1';
   const rawNext = searchParams.get('next');
   // Only follow paths inside this app (blocks redirects to other sites)
   const nextTarget =
@@ -51,7 +52,7 @@ function ObCrewLoginForm() {
       {/* Mobile-only brand text (icon hidden) */}
       <div className="lg:hidden mb-8 flex flex-col items-center">
         <h1
-          className={`${microgrammaBold.className} text-xl font-bold`}
+          className={`${microgrammaBold.className} text-[1.5rem] font-bold tracking-[0.08em] leading-none`}
           style={{ color: '#074139' }}
         >
           OBCREW
@@ -66,6 +67,13 @@ function ObCrewLoginForm() {
         Enter your credentials to access the admin panel.
       </p>
 
+            {isUnauthorized && (
+        <div className="mb-5 flex items-start gap-2 bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2.5">
+          <p className="text-xs">
+            Access denied: Your account role is not authorized for the ObCrew Operations Portal.
+          </p>
+        </div>
+      )}
       {isSessionExpired && (
         <div className="mb-5 flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2.5">
           <p className="text-xs">
@@ -129,7 +137,7 @@ function ObCrewLoginForm() {
         <button
           type="submit"
           disabled={isLoading || !email.trim() || !password}
-          className={`${microgrammaBold.className} w-full py-2.5 rounded-lg text-sm text-white font-medium disabled:opacity-50 flex items-center justify-center gap-2 transition-opacity`}
+          className="w-full py-2.5 rounded-lg text-sm text-white font-semibold disabled:opacity-50 flex items-center justify-center gap-2 transition-opacity"
           style={{ backgroundColor: '#074139' }}
         >
           {isLoading ? (
@@ -151,7 +159,7 @@ function ObCrewLoginForm() {
 
 export default function ObCrewLoginPage() {
   return (
-    <div className="min-h-screen flex bg-white font-sans">
+    <div className="min-h-screen flex bg-[#FAFBFC] font-sans">
       <style>{`
         /* Calm, subtle radar rotation & gentle breathing pulses */
         @keyframes subtle-radar-sweep {
@@ -210,7 +218,7 @@ export default function ObCrewLoginPage() {
       >
         {/* Brand Header: Logo icon hidden, OBCREW logo text kept */}
         <div>
-          <h1 className={`${microgrammaBold.className} text-2xl font-bold text-[#05302a] tracking-wide`}>
+          <h1 className={`${microgrammaBold.className} text-[1.85rem] font-bold text-[#05302a] tracking-[0.1em] leading-none`}>
             OBCREW
           </h1>
           <p className="text-xs text-[#05302a]/70 mt-1 tracking-wide">

@@ -256,15 +256,15 @@ export default function CrewVerificationPage() {
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 p-1 bg-white border border-slate-200 rounded-lg">
+        <div className="flex items-center gap-1.5 p-1 bg-white border border-[#CAEDE6]/60 rounded-xl">
           {FILTERS.map((f) => (
             <button
               key={f.value}
               onClick={() => handleFilter(f.value)}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 selectedRole === f.value
-                  ? 'bg-[#074139] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#074139] text-white shadow-xs'
+                  : 'text-gray-600 hover:text-gray-900 hover:bg-[#E6F5F2]/40'
               }`}
             >
               {f.label}
@@ -274,14 +274,14 @@ export default function CrewVerificationPage() {
       </div>
 
       {successMsg && (
-        <div className="px-4 py-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-800">
+        <div className="px-4 py-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-xs font-medium text-emerald-800">
           {successMsg}
         </div>
       )}
 
       {/* Verification Table */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-[#CAEDE6]/60 flex items-center justify-between">
           <span className="text-xs font-bold text-slate-700 flex items-center gap-2">
             Pending Review Pipeline ({total})
             {isFetching && !isPending && <Loader2 className="h-3 w-3 animate-spin text-slate-400" />}

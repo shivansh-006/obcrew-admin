@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
 import { apiClient } from '@/lib/api/client';
+import { KpiCard } from '@/components/ui/KpiCard';
 
 export type VendorStatus =
   | 'PENDING_VERIFICATION'
@@ -171,62 +172,50 @@ export default function VendorsPage() {
 
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase text-slate-400">Total Agencies</span>
-            <p className={`${microgrammaBold.className} text-2xl font-bold text-slate-900 mt-0.5`}>
-              {vendors.length}
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-            <Building2 className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase text-amber-600">Pending Review</span>
-            <p className={`${microgrammaBold.className} text-2xl font-bold text-amber-700 mt-0.5`}>
-              {pendingCount}
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Clock3 className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm flex items-center justify-between">
-          <div>
-            <span className="text-[11px] font-bold uppercase text-emerald-600">Active Approved</span>
-            <p className={`${microgrammaBold.className} text-2xl font-bold text-emerald-700 mt-0.5`}>
-              {approvedCount}
-            </p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="h-5 w-5" />
-          </div>
-        </div>
+        <KpiCard
+          title="Total Agencies"
+          value={vendors.length}
+          icon={Building2}
+          isLoading={isLoading}
+          subtitle="Registered fleet agencies"
+        />
+        <KpiCard
+          title="Pending Review"
+          value={pendingCount}
+          icon={Clock3}
+          variant="amber"
+          isLoading={isLoading}
+          subtitle="Requires KYC verification"
+        />
+        <KpiCard
+          title="Active Approved"
+          value={approvedCount}
+          icon={CheckCircle2}
+          variant="emerald"
+          isLoading={isLoading}
+          subtitle="Cleared for driver dispatch"
+        />
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 bg-white rounded-xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="p-4 bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
           <input
             type="text"
             placeholder="Search agency, contact, GSTIN..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-all"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139]/20 transition-all font-sans"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <label className="text-xs text-slate-500 whitespace-nowrap">Filter Status:</label>
+          <label className="text-xs text-gray-600 font-medium whitespace-nowrap">Filter Status:</label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-[#074139]"
+            className="text-xs font-semibold bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 outline-none focus:border-[#074139]"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING_VERIFICATION">Pending Verification</option>
@@ -238,7 +227,7 @@ export default function VendorsPage() {
       </div>
 
       {/* Content Area */}
-      <div className="rounded-xl border border-slate-200/80 bg-white shadow-sm overflow-hidden">
+      <div className="rounded-2xl border border-[#CAEDE6]/60 bg-white shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="py-16 flex flex-col items-center justify-center text-center">
             <div className="h-8 w-8 border-2 border-[#074139] border-t-transparent rounded-full animate-spin" />

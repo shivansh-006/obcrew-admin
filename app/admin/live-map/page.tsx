@@ -17,15 +17,15 @@ export default function LiveMapPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#E6F5F2] border border-[#CAEDE6] text-[#074139] text-xs font-semibold">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
             </span>
             <span>WebSocket Stream: Connected (Port 3002)</span>
           </div>
 
-          <button className="p-2 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 transition-colors">
+          <button className="p-2 bg-white border border-[#CAEDE6]/60 rounded-xl hover:bg-[#E6F5F2]/40 text-gray-700 transition-colors shadow-2xs">
             <RefreshCw className="h-4 w-4" />
           </button>
         </div>

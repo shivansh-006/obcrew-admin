@@ -21,6 +21,7 @@ import {
 import { microgrammaBold } from '@/lib/fonts';
 import { formatCurrency, formatDateTime, exportToCSV } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth.store';
+import { KpiCard } from '@/components/ui/KpiCard';
 import {
   usePendingCrewPayoutsQuery,
   usePendingVendorPayoutsQuery,
@@ -229,9 +230,9 @@ export default function SettlementsPage() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Billing Cycle Selector */}
-          <div className="flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 shadow-sm text-xs">
-            <Calendar className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-            <label htmlFor="billing-cycle" className="text-[11px] font-semibold text-slate-600">
+          <div className="flex items-center gap-1.5 bg-white border border-[#CAEDE6]/60 rounded-xl px-2.5 py-1.5 shadow-2xs text-xs">
+            <Calendar className="h-3.5 w-3.5 text-gray-400 shrink-0" />
+            <label htmlFor="billing-cycle" className="text-[11px] font-semibold text-gray-600">
               Cycle:
             </label>
             <input
@@ -239,7 +240,7 @@ export default function SettlementsPage() {
               type="month"
               value={selectedCycle}
               onChange={(e) => setSelectedCycle(e.target.value)}
-              className="bg-transparent text-xs text-slate-800 font-medium outline-none cursor-pointer"
+              className="bg-transparent text-xs text-gray-800 font-medium outline-none cursor-pointer"
             />
           </div>
 
@@ -247,7 +248,7 @@ export default function SettlementsPage() {
             onClick={handleRefresh}
             disabled={isRefreshing}
             title="Refresh financial data"
-            className="p-2 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50 transition-colors shadow-sm disabled:opacity-50"
+            className="p-2 bg-white border border-[#CAEDE6]/60 rounded-xl text-gray-600 hover:bg-[#E6F5F2]/40 transition-colors shadow-2xs disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -255,7 +256,7 @@ export default function SettlementsPage() {
           <button
             onClick={handleExportCSV}
             disabled={!hasExportableData}
-            className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#CAEDE6]/60 text-xs font-semibold text-[#074139] hover:bg-[#E6F5F2]/40 flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export Settlement Sheet</span>
@@ -266,106 +267,41 @@ export default function SettlementsPage() {
       {/* Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* Card 1: Platform Commission Split Model */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500 font-medium">Platform Fee Commission ({selectedCycle})</span>
-            <div className="h-7 w-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
-              <ReceiptText className="h-3.5 w-3.5" />
-            </div>
-          </div>
-          <div>
-            <p className={`${microgrammaBold.className} text-xl font-bold text-emerald-700`}>
-              {billingSummaryQuery.data?.cycleCommission !== undefined
-                ? formatCurrency(billingSummaryQuery.data.cycleCommission)
-                : billingSummaryQuery.data?.totalPlatformCommission !== undefined
-                  ? formatCurrency(billingSummaryQuery.data.totalPlatformCommission)
-                  : '15% Platform Split'}
-            </p>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="text-[10px] text-slate-500">
-                All-Time:{' '}
-                <strong className="text-slate-700">
-                  {billingSummaryQuery.data?.allTimePlatformCommission !== undefined
-                    ? formatCurrency(billingSummaryQuery.data.allTimePlatformCommission)
-                    : '—'}
-                </strong>
-              </span>
-            </div>
-            <span className="text-[10px] text-slate-400 block mt-0.5">
-              Freelance: 85% Crew / 15% Platform · Tri-Party: 70% Crew / 15% Agency / 15% Platform
+        <KpiCard
+          title={`Platform Commission (${selectedCycle})`}
+          value={
+            billingSummaryQuery.data?.cycleCommission !== undefined
+              ? formatCurrency(billingSummaryQuery.data.cycleCommission)
+              : billingSummaryQuery.data?.totalPlatformCommission !== undefined
+                ? formatCurrency(billingSummaryQuery.data.totalPlatformCommission)
+                : '15% Split'
+          }
+          icon={ReceiptText}
+          isLoading={billingSummaryQuery.isLoading}
+          subtitle={
+            <span>
+              All-Time: <strong>{billingSummaryQuery.data?.allTimePlatformCommission !== undefined ? formatCurrency(billingSummaryQuery.data.allTimePlatformCommission) : '—'}</strong>
             </span>
-          </div>
-          <span className="text-[10px] text-slate-400 block font-mono">
-            GET /admin/billing/summary · Cycle: {selectedCycle}
-            {billingSummaryQuery.data?.cycleStartDate && billingSummaryQuery.data?.cycleEndDate && (
-              <span> ({billingSummaryQuery.data.cycleStartDate.slice(0, 10)} to {billingSummaryQuery.data.cycleEndDate.slice(0, 10)})</span>
-            )}
-          </span>
-        </div>
+          }
+        />
 
         {/* Card 2: Crew Wallet Disbursals */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500 font-medium">Pending Crew Disbursals</span>
-            <div className="h-7 w-7 rounded-lg bg-cyan-50 text-cyan-700 flex items-center justify-center">
-              <Users className="h-3.5 w-3.5" />
-            </div>
-          </div>
-          {pendingCrewPayoutsQuery.isLoading ? (
-            <div className="h-8 w-32 bg-slate-100 animate-pulse rounded my-2" />
-          ) : pendingCrewPayoutsQuery.isError ? (
-            <div>
-              <p className="text-xs font-semibold text-red-600">Failed to fetch</p>
-              <span className="text-[10px] text-slate-400">Backend connectivity error</span>
-            </div>
-          ) : (
-            <div>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-slate-900`}>
-                {formatCurrency(totalPendingCrewAmount)}
-              </p>
-              {billingSummaryQuery.data?.cycleCrewPayoutsPending !== undefined && (
-                <span className="text-[10px] text-slate-500 block mt-0.5">
-                  Cycle Pending: {formatCurrency(billingSummaryQuery.data.cycleCrewPayoutsPending)}
-                </span>
-              )}
-            </div>
-          )}
-          <span className="text-[10px] text-slate-400 block font-mono">
-            GET /admin/crew/payouts/pending · {pendingCrews.length} partner(s) in queue
-          </span>
-        </div>
+        <KpiCard
+          title="Pending Crew Disbursals"
+          value={formatCurrency(totalPendingCrewAmount)}
+          icon={Users}
+          isLoading={pendingCrewPayoutsQuery.isLoading}
+          subtitle={`${pendingCrews.length} partner(s) in queue`}
+        />
 
         {/* Card 3: Agency Retainer Settlement Protocol */}
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-slate-500 font-medium">Pending Agency Retainers</span>
-            <div className="h-7 w-7 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center">
-              <Building2 className="h-3.5 w-3.5" />
-            </div>
-          </div>
-          {pendingVendorsQuery.isLoading ? (
-            <div className="h-8 w-32 bg-slate-100 animate-pulse rounded my-2" />
-          ) : pendingVendorsQuery.isError ? (
-            <div>
-              <p className="text-xs font-semibold text-red-600">Failed to fetch</p>
-              <span className="text-[10px] text-slate-400">Requires ADMIN_OBPARK</span>
-            </div>
-          ) : (
-            <div>
-              <p className={`${microgrammaBold.className} text-2xl font-bold text-slate-900`}>
-                {formatCurrency(totalPendingVendorAmount)}
-              </p>
-              {billingSummaryQuery.data?.cycleVendorRetainersPending !== undefined && (
-                <span className="text-[10px] text-slate-500 block mt-0.5">
-                  Cycle Pending: {formatCurrency(billingSummaryQuery.data.cycleVendorRetainersPending)}
-                </span>
-              )}
-            </div>
-          )}
-          <span className="text-[10px] text-slate-400 block font-mono">
-            GET /vendor/wallet/admin/pending · {pendingVendors.length} agency(ies)
-          </span>
-        </div>
+        <KpiCard
+          title="Pending Agency Retainers"
+          value={formatCurrency(totalPendingVendorAmount)}
+          icon={Building2}
+          isLoading={pendingVendorsQuery.isLoading}
+          subtitle={`${pendingVendors.length} agency partner(s)`}
+        />
       </div>
 
       {/* Tabs Selection Bar */}
@@ -414,8 +350,8 @@ export default function SettlementsPage() {
 
       {/* Tab 1: Pending Crew Payouts Queue (Active & Verified) */}
       {activeTab === 'PENDING_PAYOUTS' && (
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-[#CAEDE6]/60 flex items-center justify-between">
             <div>
               <h3 className={`${microgrammaBold.className} text-xs font-bold text-slate-900`}>
                 Actionable Crew Disbursal Queue
@@ -504,7 +440,7 @@ export default function SettlementsPage() {
                       <span className="text-[10px] text-slate-400 block font-medium uppercase">
                         Unpaid Net
                       </span>
-                      <span className={`${microgrammaBold.className} text-sm font-bold text-emerald-700 block`}>
+                      <span className="text-sm font-bold text-emerald-700 block">
                         {formatCurrency(crew.pendingAmount)}
                       </span>
                     </div>
@@ -526,8 +462,8 @@ export default function SettlementsPage() {
 
       {/* Tab 2: Vendor Agency Retainers Disbursal Queue */}
       {activeTab === 'VENDOR_RETAINERS' && (
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-[#CAEDE6]/60 flex items-center justify-between">
             <div>
               <h3 className={`${microgrammaBold.className} text-xs font-bold text-slate-900`}>
                 Corporate Agency Retainers Disbursal Queue
@@ -620,7 +556,7 @@ export default function SettlementsPage() {
                       <span className="text-[10px] text-slate-400 block font-medium uppercase">
                         Pending Retainer
                       </span>
-                      <span className={`${microgrammaBold.className} text-sm font-bold text-indigo-700 block`}>
+                      <span className="text-sm font-bold text-indigo-700 block">
                         {formatCurrency(vendor.pendingAmount)}
                       </span>
                     </div>
@@ -642,8 +578,8 @@ export default function SettlementsPage() {
 
       {/* Tab 3: Global Settled Ledgers Table */}
       {activeTab === 'GLOBAL_LEDGER' && (
-        <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div className="p-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-[#CAEDE6]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className={`${microgrammaBold.className} text-xs font-bold text-slate-900`}>
                 Global Booking Commission Splits Ledger

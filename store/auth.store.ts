@@ -5,8 +5,13 @@ export type PlatformRole =
   | 'SUPER_ADMIN_OBCREW'
   | 'ADMIN_OBPARK'
   | 'SUPER_ADMIN_OBPARK'
-  | 'ADMIN'
-  | 'SUPERADMIN';
+  | 'SUPER_ADMIN';
+
+export const ALLOWED_OBCREW_ROLES: readonly PlatformRole[] = [
+  'ADMIN_OBCREW',
+  'SUPER_ADMIN_OBCREW',
+  'SUPER_ADMIN',
+];
 
 export interface AdminUser {
   id: string;

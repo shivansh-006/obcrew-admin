@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
 import { formatDateTime } from '@/lib/utils';
+import { KpiCard } from '@/components/ui/KpiCard';
 import {
   useIncidentsQuery,
   useReviewIncidentMutation,
@@ -160,96 +161,57 @@ export default function IncidentsPage() {
 
       {/* Metric Summary Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-            Total Incidents
-          </span>
-          <p
-            className={`${microgrammaBold.className} text-xl font-bold text-slate-900`}
-          >
-            {total}
-          </p>
-          <span className="text-[10px] text-slate-400 block">
-            Across all service categories
-          </span>
-        </div>
+        <KpiCard
+          title="Total Incidents"
+          value={total}
+          subtitle="Across all categories"
+        />
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-amber-600 uppercase tracking-wider block flex items-center gap-1">
-            <Clock className="h-3 w-3" />
-            {statusFilter === 'ALL' ? 'Open (Current Page)' : 'Unreviewed (Open)'}
-          </span>
-          <p
-            className={`${microgrammaBold.className} text-xl font-bold text-amber-600`}
-          >
-            {statusFilter === 'OPEN'
+        <KpiCard
+          title={statusFilter === 'ALL' ? 'Open (Page View)' : 'Unreviewed (Open)'}
+          value={
+            statusFilter === 'OPEN'
               ? total
               : statusFilter === 'ALL'
               ? incidents.filter((i) => i.status === 'OPEN').length
-              : '-'}
-          </p>
-          <span className="text-[10px] text-slate-400 block">
-            {statusFilter === 'ALL'
-              ? 'In current page view'
-              : statusFilter === 'OPEN'
-              ? 'Filtered across database'
-              : 'Filtered out by status tab'}
-          </span>
-        </div>
+              : '—'
+          }
+          icon={Clock}
+          variant="amber"
+          subtitle={statusFilter === 'OPEN' ? 'Filtered across database' : 'Awaiting admin review'}
+        />
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block flex items-center gap-1">
-            <ShieldAlert className="h-3 w-3" />
-            {statusFilter === 'ALL'
-              ? 'Under Investigation (Current Page)'
-              : 'Under Investigation'}
-          </span>
-          <p
-            className={`${microgrammaBold.className} text-xl font-bold text-blue-600`}
-          >
-            {statusFilter === 'UNDER_REVIEW'
+        <KpiCard
+          title={statusFilter === 'ALL' ? 'Under Review (Page)' : 'Under Investigation'}
+          value={
+            statusFilter === 'UNDER_REVIEW'
               ? total
               : statusFilter === 'ALL'
               ? incidents.filter((i) => i.status === 'UNDER_REVIEW').length
-              : '-'}
-          </p>
-          <span className="text-[10px] text-slate-400 block">
-            {statusFilter === 'ALL'
-              ? 'In current page view'
-              : statusFilter === 'UNDER_REVIEW'
-              ? 'Filtered across database'
-              : 'Filtered out by status tab'}
-          </span>
-        </div>
+              : '—'
+          }
+          icon={ShieldAlert}
+          variant="blue"
+          subtitle="Active inquiry cases"
+        />
 
-        <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-1">
-          <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider block flex items-center gap-1">
-            <CheckCircle2 className="h-3 w-3" />
-            {statusFilter === 'ALL'
-              ? 'Adjudicated (Current Page)'
-              : 'Adjudicated'}
-          </span>
-          <p
-            className={`${microgrammaBold.className} text-xl font-bold text-emerald-700`}
-          >
-            {statusFilter === 'RESOLVED'
+        <KpiCard
+          title={statusFilter === 'ALL' ? 'Adjudicated (Page)' : 'Resolved Cases'}
+          value={
+            statusFilter === 'RESOLVED'
               ? total
               : statusFilter === 'ALL'
               ? incidents.filter((i) => i.status === 'RESOLVED').length
-              : '-'}
-          </p>
-          <span className="text-[10px] text-slate-400 block">
-            {statusFilter === 'ALL'
-              ? 'In current page view'
-              : statusFilter === 'RESOLVED'
-              ? 'Filtered across database'
-              : 'Filtered out by status tab'}
-          </span>
-        </div>
+              : '—'
+          }
+          icon={CheckCircle2}
+          variant="emerald"
+          subtitle="Dispute settled"
+        />
       </div>
 
       {/* Filter and Control Bar */}
-      <div className="p-4 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+      <div className="p-4 rounded-2xl bg-white border border-[#CAEDE6]/60 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Status Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
@@ -377,7 +339,7 @@ export default function IncidentsPage() {
             return (
               <div
                 key={inc.incidentId}
-                className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-3.5 hover:border-slate-300 transition-all"
+                className="p-5 rounded-2xl bg-white border border-[#CAEDE6]/60 shadow-xs space-y-3.5 hover:border-[#074139]/30 transition-all"
               >
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
