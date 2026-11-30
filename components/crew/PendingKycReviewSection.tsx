@@ -1,40 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, XCircle, FileText, ExternalLink, Loader2 } from 'lucide-react';
+import { CheckCircle2, XCircle, FileText, ExternalLink, Loader2, Eye } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
 import { apiClient } from '@/lib/api/client';
 import type { CrewServiceFilter, PendingCrew, PendingKycState } from '@/types/crew';
-
-const INITIAL_PENDING_CREW: PendingCrew[] = [
-  {
-    id: 'crew-001',
-    name: 'Rameshwar Pal',
-    role: 'DRIVER',
-    onboardingType: 'FREELANCE',
-    phoneNumber: '+91 98111 22334',
-    createdAt: '2026-11-19T08:30:00Z',
-    documents: [
-      { type: 'AADHAR_FRONT', url: '#', verified: true },
-      { type: 'DRIVING_LICENSE', url: '#', verified: false },
-      { type: 'POLICE_VERIFICATION', url: '#', verified: false },
-    ],
-  },
-  {
-    id: 'crew-002',
-    name: 'Mohit Saini (Saini Motors)',
-    role: 'MECHANIC',
-    onboardingType: 'VENDOR_AFFILIATED',
-    phoneNumber: '+91 99222 33445',
-    createdAt: '2026-11-19T09:15:00Z',
-    documents: [
-      { type: 'AADHAR_FRONT', url: '#', verified: true },
-      { type: 'MECHANIC_CERTIFICATE', url: '#', verified: true },
-      { type: 'SHOP_ESTABLISHMENT_LICENSE', url: '#', verified: false },
-    ],
-  },
-];
 
 const ROLE_FILTERS: readonly CrewServiceFilter[] = ['ALL', 'DRIVER', 'MECHANIC'];
 
@@ -43,7 +15,7 @@ interface PendingKycReviewSectionProps {
   onStateChange: (updater: (prev: PendingKycState) => PendingKycState) => void;
 }
 
-/** Preserved Pending KYC Review workflow with live backend API wiring. */
+/** Preserved Pending KYC Review workflow connected directly to backend data. */
 export function PendingKycReviewSection({ state, onStateChange }: PendingKycReviewSectionProps) {
   const queryClient = useQueryClient();
   const [removedIds, setRemovedIds] = useState<string[]>([]);
@@ -56,32 +28,36 @@ export function PendingKycReviewSection({ state, onStateChange }: PendingKycRevi
         const res = await apiClient<{ data?: any[] }>('/admin/crew/pending', {
           method: 'GET',
         });
-        if (Array.isArray(res?.data) && res.data.length > 0) {
+        if (Array.isArray(res?.data)) {
           return res.data.map((item) => ({
             id: item.id,
-            name: item.fullName || [item.user?.firstName, item.user?.lastName].filter(Boolean).join(' ') || item.id,
+            name:
+              item.fullName ||
+              [item.user?.firstName, item.user?.lastName].filter(Boolean).join(' ') ||
+              item.id,
             role: item.serviceType as 'DRIVER' | 'MECHANIC',
-            onboardingType: item.onboardingType || (item.vendorProfileId ? 'VENDOR_AFFILIATED' : 'FREELANCE'),
+            onboardingType:
+              item.onboardingType || (item.vendorProfileId ? 'VENDOR_AFFILIATED' : 'FREELANCE'),
             phoneNumber: item.user?.phoneNumber || '—',
             createdAt: item.createdAt || new Date().toISOString(),
             documents: Array.isArray(item.documents)
               ? item.documents.map((d: any) => ({
-                  type: d.type || 'DOCUMENT',
-                  url: d.fileUrl || '#',
-                  verified: d.verificationStatus === 'APPROVED',
+                  type: (d.docType || d.type || 'DOCUMENT').replace(/_/g, ' '),
+                  url: `/admin/crew/${item.id}`,
+                  verified: d.status === 'ACCEPTED' || d.verificationStatus === 'APPROVED',
                 }))
               : [],
           }));
         }
-        return INITIAL_PENDING_CREW;
+        return [];
       } catch {
-        return INITIAL_PENDING_CREW;
+        return [];
       }
     },
-    staleTime: 30_000,
+    staleTime: 20_000,
   });
 
-  const crewList: PendingCrew[] = (serverCrew || INITIAL_PENDING_CREW).filter(
+  const crewList: PendingCrew[] = (serverCrew || []).filter(
     (c) => !removedIds.includes(c.id)
   );
 
@@ -101,6 +77,7 @@ export function PendingKycReviewSection({ state, onStateChange }: PendingKycRevi
       setRemovedIds((prev) => [...prev, id]);
       setIsProcessingId(null);
       queryClient.invalidateQueries({ queryKey: ['admin', 'crew', 'pending'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'pending-crew'] });
     }
   };
 
@@ -167,7 +144,12 @@ export function PendingKycReviewSection({ state, onStateChange }: PendingKycRevi
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900">{crew.name}</span>
+                    <Link
+                      href={`/admin/crew/${crew.id}`}
+                      className="text-sm font-bold text-slate-900 hover:text-[#074139] hover:underline"
+                    >
+                      {crew.name}
+                    </Link>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                         crew.role === 'DRIVER'
@@ -188,21 +170,29 @@ export function PendingKycReviewSection({ state, onStateChange }: PendingKycRevi
                   {/* Document badges */}
                   <div className="flex flex-wrap items-center gap-2 pt-1">
                     {crew.documents.map((doc, idx) => (
-                      <a
+                      <Link
                         key={idx}
-                        href={doc.url}
+                        href={`/admin/crew/${crew.id}`}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[11px] font-medium text-slate-700 transition-colors"
+                        title="Click to inspect this document"
                       >
                         <FileText className="h-3 w-3 text-slate-500" />
                         <span>{doc.type}</span>
                         <ExternalLink className="h-2.5 w-2.5 text-slate-400" />
-                      </a>
+                      </Link>
                     ))}
                   </div>
                 </div>
 
                 {/* Action Buttons */}
                 <div className="flex items-center gap-2 self-start md:self-center">
+                  <Link
+                    href={`/admin/crew/${crew.id}`}
+                    className="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                  >
+                    <Eye className="h-3.5 w-3.5 text-slate-500" />
+                    <span>Inspect</span>
+                  </Link>
                   <button
                     type="button"
                     disabled={isProcessingId === crew.id}
