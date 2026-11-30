@@ -1,11 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Michroma&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'Microgramma Bold';
+  src: local('Microgramma Bold'), local('MicrogrammaBold'), url('/fonts/microgramma-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Microgramma';
+  src: local('Microgramma'), local('Microgramma Bold'), url('/fonts/microgramma-bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html {
+  /* Scale all rem units to 90% zoom look without causing viewport bottom cutoff */
+  font-size: 90%;
+  min-height: 100%;
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 174 81% 14%;
+  --primary: 174 81% 14%; /* #074139 Deep Forest Teal */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 168 47% 93%; /* #E6F5F2 Mint Light */
+  --secondary-foreground: 174 81% 14%;
+  --accent: #A2F1DF;
+  --border: 168 25% 90%;
+  --font-geist-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-michroma: 'Microgramma Bold', 'Michroma', sans-serif;
+  --font-microgramma: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
+  --font-microgramma-bold: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
+}
+
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    background-color: #FAFBFC;
+    color: #111827;
+    font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+}
+
+/* Explicit Typography Classes */
+.font-michroma {
+  font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif !important;
+  font-weight: 700;
+}
+
+.font-microgramma,
+.font-microgramma-bold,
+.font-heading {
+  font-family: 'Microgramma Bold', 'Microgramma', var(--font-microgramma), var(--font-michroma), 'Michroma', sans-serif !important;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.font-geist,
+.font-sans {
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
+/* ObCrew / ObPark Shared Design Utilities */
+.bg-obcrew-primary,
+.bg-obpark-primary {
+  background-color: #074139 !important;
+}
+.text-obcrew-primary,
+.text-obpark-primary {
+  color: #074139 !important;
+}
+.border-obcrew-primary,
+.border-obpark-primary {
+  border-color: #074139 !important;
+}
+.bg-obcrew-mint,
+.bg-obpark-mint {
+  background-color: #E6F5F2 !important;
+}
+.border-obcrew-mint,
+.border-obpark-mint {
+  border-color: #CAEDE6 !important;
+}
+.text-obcrew-mint,
+.text-obpark-mint {
+  color: #074139 !important;
 }
 
 /* Custom scrollbar matching ObPark Admin */
@@ -17,9 +104,9 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: rgba(7, 65, 57, 0.2);
+  border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgba(7, 65, 57, 0.4);
 }

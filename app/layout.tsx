@@ -4,7 +4,7 @@ import { QueryProvider } from '@/components/providers/QueryProvider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'OBCREW Command Center | Operations & Fleet Control',
+  title: 'OBCrew Admin',
   description: 'Mission Control for ObCrew Chauffeur Dispatch, Roadside Mechanics, and Fleet Agency Operations',
 };
 
@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${microgrammaBold.variable}`}>
-      <body className="font-sans antialiased">
+      <body className="font-sans antialiased bg-[#FAFBFC] min-h-screen">
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

@@ -1,6 +1,8 @@
 import { AUTH_STORAGE_KEYS, useAuthStore } from '@/store/auth.store';
 
-export const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+export const BACKEND_URL = (
+  process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'
+).replace(/\/+$/, '');
 
 type QueryValue = string | number | boolean | undefined | null;
 
@@ -23,7 +25,8 @@ export class NetworkError extends Error {
 }
 
 function buildUrl(path: string, query?: Record<string, QueryValue>): string {
-  const url = new URL(path, BACKEND_URL);
+  const cleanPath = path.replace(/^\/+/, '');
+  const url = new URL(`${BACKEND_URL}/${cleanPath}`);
   if (query) {
     Object.entries(query).forEach(([key, value]) => {
       if (value !== undefined && value !== null && value !== '') {

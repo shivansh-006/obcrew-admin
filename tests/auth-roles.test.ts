@@ -49,10 +49,10 @@ describe('Phase 5.1: Authentication & Role Permission Verification', () => {
     const superObparkRole: PlatformRole = 'SUPER_ADMIN_OBPARK';
 
     const canManageCrewPayouts = (role: PlatformRole) =>
-      role === 'ADMIN_OBCREW' || role === 'SUPER_ADMIN_OBCREW' || role === 'SUPERADMIN';
+      role === 'ADMIN_OBCREW' || role === 'SUPER_ADMIN_OBCREW' || role === 'SUPER_ADMIN';
 
     const canManageVendorSettlement = (role: PlatformRole) =>
-      role === 'ADMIN_OBPARK' || role === 'SUPER_ADMIN_OBPARK' || role === 'SUPERADMIN';
+      role === 'ADMIN_OBPARK' || role === 'SUPER_ADMIN_OBPARK' || role === 'SUPER_ADMIN';
 
     // OBCrew admin can manage crew payouts but NOT vendor settlements
     expect(canManageCrewPayouts(obcrewAdminRole)).toBe(true);
