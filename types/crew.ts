@@ -9,13 +9,15 @@ export interface PendingCrewDocument {
   type: string;
   url: string;
   verified: boolean;
+  status?: string;
 }
 
 export interface PendingCrew {
   id: string;
   name: string;
   role: 'DRIVER' | 'MECHANIC';
-  onboardingType: 'FREELANCE' | 'VENDOR_AFFILIATED';
+  onboardingType: 'FREELANCE' | 'VENDOR_AFFILIATED' | 'VENDOR_FLEET';
+  kycStatus?: string;
   phoneNumber: string;
   createdAt: string;
   documents: PendingCrewDocument[];

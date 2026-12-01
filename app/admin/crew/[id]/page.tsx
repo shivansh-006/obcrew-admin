@@ -258,7 +258,11 @@ function FinalDecisionCard({ crew }: { crew: CrewDetails }) {
     },
   });
 
-  const canDecide = crew.kycStatus === 'UNDER_REVIEW' || crew.kycStatus === 'PENDING';
+  const canDecide =
+    ['UNDER_REVIEW', 'PENDING', 'DOCUMENTS_PENDING', 'ACTION_REQUIRED'].includes(
+      crew.kycStatus
+    ) ||
+    (crew.kycStatus === 'DRAFT' && crew.documents.length > 0);
 
   const openMode = (next: 'confirmApprove' | 'reject') => {
     setSuccessMsg('');
