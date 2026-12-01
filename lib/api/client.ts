@@ -1,4 +1,5 @@
-import { useAuthStore } from '@/store/auth.store';
+import { AUTH_STORAGE_KEYS, useAuthStore } from '@/store/auth.store';
+import { hasValidAdminSessionToken } from '@/lib/auth/session';
 
 export const BACKEND_BASE_URL = (
   process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'
@@ -17,14 +18,16 @@ export class ApiClientError extends Error {
 }
 
 /**
- * Reads access token from active Zustand auth store or falls back to localStorage.
+ * Reads a valid access token from active Zustand auth store or localStorage.
+ * Rejects mock tokens outside local development and expired/non-admin JWTs.
  */
 export function getAuthToken(): string | null {
   const storeToken = useAuthStore.getState().token;
-  if (storeToken) return storeToken;
+  if (hasValidAdminSessionToken(storeToken)) return storeToken!.trim();
 
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('obcrew_token');
+    const raw = localStorage.getItem(AUTH_STORAGE_KEYS.token);
+    if (hasValidAdminSessionToken(raw)) return raw!.trim();
   }
 
   return null;
@@ -38,7 +41,7 @@ export function getRefreshToken(): string | null {
   if (storeRefreshToken) return storeRefreshToken;
 
   if (typeof window !== 'undefined') {
-    return localStorage.getItem('obcrew_refresh_token');
+    return localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
   }
 
   return null;
@@ -75,12 +78,9 @@ export async function refreshAccessToken(): Promise<string | null> {
       const newAccessToken = data.accessToken || data.token;
       const newRefreshToken = data.refreshToken;
 
-      if (typeof newAccessToken === 'string' && newAccessToken.trim()) {
-        useAuthStore.getState().setToken(newAccessToken);
-        if (newRefreshToken && typeof window !== 'undefined') {
-          localStorage.setItem('obcrew_refresh_token', newRefreshToken);
-        }
-        return newAccessToken;
+      if (typeof newAccessToken === 'string' && hasValidAdminSessionToken(newAccessToken)) {
+        useAuthStore.getState().setTokens(newAccessToken.trim(), newRefreshToken ?? null);
+        return newAccessToken.trim();
       }
 
       useAuthStore.getState().logout();
@@ -108,7 +108,7 @@ export async function apiClient<T>(
   options: RequestOptions = {}
 ): Promise<T> {
   const { params, headers, skipAuthRefresh, ...customConfig } = options;
-  let token = getAuthToken();
+  const token = getAuthToken();
 
   const cleanEndpoint = endpoint.replace(/^\/+/, '');
   let url = `${BACKEND_BASE_URL}/${cleanEndpoint}`;

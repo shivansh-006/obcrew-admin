@@ -1,9 +1,15 @@
 'use client';
 
-import { useAuthStore, AdminUser, PlatformRole, AUTH_STORAGE_KEYS, ALLOWED_OBCREW_ROLES } from '@/store/auth.store';
+import { useAuthStore, AdminUser, PlatformRole, ALLOWED_OBCREW_ROLES } from '@/store/auth.store';
 import { BACKEND_BASE_URL } from '@/lib/api/client';
 import { useRouter } from 'next/navigation';
 import { apiFetch } from '@/lib/api';
+import {
+  hasValidAdminSessionToken,
+  isAllowedAdminRole,
+  isDevelopmentAuthBypassAllowed,
+  MOCK_DEV_ADMIN_TOKEN,
+} from '@/lib/auth/session';
 
 async function readErrorMessage(res: Response): Promise<string> {
   try {
@@ -31,8 +37,21 @@ export function useAuth() {
         },
         body: JSON.stringify({ email, password }),
       });
-    } catch {
-      throw new Error('Unable to reach the authentication service. Check the backend connection and try again.');
+    } catch (err) {
+      if (isDevelopmentAuthBypassAllowed()) {
+        console.warn('Backend offline in local dev mode. Initiating dev session.', err);
+        const devUser: AdminUser = {
+          id: 'admin-dev-01',
+          name: email.split('@')[0],
+          email,
+          role: 'SUPER_ADMIN_OBCREW',
+        };
+        setAuth(devUser, MOCK_DEV_ADMIN_TOKEN);
+        return;
+      }
+      throw new Error(
+        'Unable to reach authentication server. Check the backend connection and try again.'
+      );
     }
 
     if (!res.ok) {
@@ -64,14 +83,16 @@ export function useAuth() {
     };
 
     const accessToken = authData.accessToken ?? authData.token;
-    if (typeof accessToken !== 'string' || !accessToken.trim()) {
-      throw new Error('The authentication service did not return an access token.');
-    }
-
     const u = authData.user || {};
     const userRole = (u.role || '') as PlatformRole;
 
-    if (!ALLOWED_OBCREW_ROLES.includes(userRole)) {
+    if (
+      typeof accessToken !== 'string' ||
+      !hasValidAdminSessionToken(accessToken) ||
+      !ALLOWED_OBCREW_ROLES.includes(userRole) ||
+      !isAllowedAdminRole(userRole)
+    ) {
+      logout();
       throw new Error(
         `Access Denied: Your account role (${userRole || 'UNKNOWN'}) is not authorized for the ObCrew Operations Dashboard. Please log in at the ObPark Admin panel.`
       );
@@ -96,7 +117,7 @@ export function useAuth() {
 
   const handleLogout = async () => {
     const currentToken = useAuthStore.getState().token;
-    if (currentToken) {
+    if (currentToken && currentToken !== MOCK_DEV_ADMIN_TOKEN) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 3000);
       try {

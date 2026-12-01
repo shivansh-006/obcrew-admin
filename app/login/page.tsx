@@ -5,6 +5,7 @@ import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { microgrammaBold } from '@/lib/fonts';
 import { useAuth } from '@/hooks/useAuth';
+import './login-radar.css';
 
 const WAYPOINTS = [
   { label: 'Dispatch', desc: 'Spatial Routing' },
@@ -22,12 +23,17 @@ function ObCrewLoginForm() {
   const searchParams = useSearchParams();
   const { loginWithCredentials } = useAuth();
 
-  const isSessionExpired = searchParams.get('expired') === '1';
+  const isSessionExpired =
+    searchParams.get('expired') === '1' ||
+    searchParams.get('session_expired') === 'true';
   const isUnauthorized = searchParams.get('unauthorized') === '1';
   const rawNext = searchParams.get('next');
   // Only follow paths inside this app (blocks redirects to other sites)
   const nextTarget =
-    rawNext && rawNext.startsWith('/') && !rawNext.startsWith('//') && !rawNext.startsWith('/\\')
+    rawNext &&
+    rawNext.startsWith('/') &&
+    !rawNext.startsWith('//') &&
+    !rawNext.startsWith('/\\')
       ? rawNext
       : '/admin';
 
@@ -40,8 +46,12 @@ function ObCrewLoginForm() {
     try {
       await loginWithCredentials(email.trim(), password);
       router.push(nextTarget);
-    } catch (err: any) {
-      setErrorMsg(err.message || "That email and password don't match. Try again.");
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "That email and password don't match. Try again.";
+      setErrorMsg(msg || "That email and password don't match. Try again.");
     } finally {
       setIsLoading(false);
     }
@@ -67,13 +77,14 @@ function ObCrewLoginForm() {
         Enter your credentials to access the admin panel.
       </p>
 
-            {isUnauthorized && (
+      {isUnauthorized && (
         <div className="mb-5 flex items-start gap-2 bg-red-50 border border-red-200 text-red-800 rounded-lg px-3 py-2.5">
           <p className="text-xs">
             Access denied: Your account role is not authorized for the ObCrew Operations Portal.
           </p>
         </div>
       )}
+
       {isSessionExpired && (
         <div className="mb-5 flex items-start gap-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-lg px-3 py-2.5">
           <p className="text-xs">
@@ -160,57 +171,6 @@ function ObCrewLoginForm() {
 export default function ObCrewLoginPage() {
   return (
     <div className="min-h-screen flex bg-[#FAFBFC] font-sans">
-      <style>{`
-        /* Calm, subtle radar rotation & gentle breathing pulses */
-        @keyframes subtle-radar-sweep {
-          0% { transform: rotate(0deg); }
-          100% { transform: rotate(360deg); }
-        }
-        @keyframes gentle-ring-expand {
-          0% { transform: scale(0.45); opacity: 0.4; }
-          60% { opacity: 0.18; }
-          100% { transform: scale(1.25); opacity: 0; }
-        }
-        @keyframes calm-blip-breathe {
-          0%, 100% { transform: scale(1); opacity: 0.85; }
-          50% { transform: scale(1.15); opacity: 0.55; }
-        }
-        @keyframes subtle-fade-in {
-          from { opacity: 0; transform: translateY(5px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-
-        .calm-radar-arm {
-          transform-origin: 200px 240px;
-          animation: subtle-radar-sweep 14s linear infinite;
-        }
-        .calm-ring-1 {
-          transform-origin: 200px 240px;
-          animation: gentle-ring-expand 7s cubic-bezier(0.25, 1, 0.5, 1) infinite;
-        }
-        .calm-ring-2 {
-          transform-origin: 200px 240px;
-          animation: gentle-ring-expand 7s cubic-bezier(0.25, 1, 0.5, 1) infinite 3.5s;
-        }
-        .calm-driver-blip {
-          transform-origin: 140px 170px;
-          animation: calm-blip-breathe 4.5s ease-in-out infinite;
-        }
-        .calm-mechanic-blip {
-          transform-origin: 255px 285px;
-          animation: calm-blip-breathe 4.5s ease-in-out infinite 2.25s;
-        }
-        .calm-waypoint {
-          animation: subtle-fade-in 0.8s ease-out backwards;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .calm-radar-arm, .calm-ring-1, .calm-ring-2, .calm-driver-blip, .calm-mechanic-blip, .calm-waypoint {
-            animation: none !important;
-          }
-        }
-      `}</style>
-
       {/* Left — Brand panel matching obpark-admin background (#95D0CC) */}
       <div
         className="hidden lg:flex lg:w-[46%] relative flex-col justify-between overflow-hidden px-12 py-10"
@@ -218,7 +178,7 @@ export default function ObCrewLoginPage() {
       >
         {/* Brand Header: Logo icon hidden, OBCREW logo text kept */}
         <div>
-          <h1 className={`${microgrammaBold.className} text-[1.85rem] font-bold text-[#05302a] tracking-[0.1em] leading-none`}>
+          <h1 className={`${microgrammaBold.className} text-2xl font-bold text-[#05302a] tracking-wide`}>
             OBCREW
           </h1>
           <p className="text-xs text-[#05302a]/70 mt-1 tracking-wide">
@@ -303,7 +263,7 @@ export default function ObCrewLoginPage() {
           </div>
         </div>
 
-        {/* Bottom Left Text — Exactly as requested */}
+        {/* Bottom Left Text */}
         <div className="space-y-3">
           <p className="text-sm text-[#05302a]/80 leading-relaxed max-w-xs">
             Crew and User Management.

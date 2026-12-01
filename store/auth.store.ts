@@ -1,4 +1,9 @@
 import { create } from 'zustand';
+import {
+  clearStoredAuthSession,
+  hasValidAdminSessionToken,
+  readInitialStoredAuth,
+} from '@/lib/auth/session';
 
 export type PlatformRole =
   | 'ADMIN_OBCREW'
@@ -39,59 +44,81 @@ interface AuthState {
   logout: () => void;
 }
 
-function read(key: string): string | null {
-  return typeof window !== 'undefined' ? localStorage.getItem(key) : null;
+function readRefreshToken(isValidSession: boolean): string | null {
+  if (!isValidSession || typeof window === 'undefined') return null;
+  return localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
 }
 
-function readUser(): AdminUser | null {
-  if (typeof window === 'undefined' || !localStorage.getItem(AUTH_STORAGE_KEYS.token)) return null;
-  try {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEYS.user);
-    return raw ? (JSON.parse(raw) as AdminUser) : null;
-  } catch {
-    return null;
+function clearAllAuthKeys(): void {
+  clearStoredAuthSession();
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
   }
 }
 
-function writeTokens(token: string, refreshToken: string | null) {
+function writeTokens(token: string, refreshToken: string | null): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem(AUTH_STORAGE_KEYS.token, token);
-  if (refreshToken) localStorage.setItem(AUTH_STORAGE_KEYS.refreshToken, refreshToken);
-  else localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
+  if (refreshToken) {
+    localStorage.setItem(AUTH_STORAGE_KEYS.refreshToken, refreshToken);
+  } else {
+    localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
+  }
 }
 
+const initialAuth = readInitialStoredAuth();
+
 export const useAuthStore = create<AuthState>((set) => ({
-  user: readUser(),
-  token: read(AUTH_STORAGE_KEYS.token),
-  refreshToken: read(AUTH_STORAGE_KEYS.refreshToken),
-  isAuthenticated: !!read(AUTH_STORAGE_KEYS.token),
+  user: initialAuth.user as AdminUser | null,
+  token: initialAuth.token,
+  refreshToken: readRefreshToken(initialAuth.isAuthenticated),
+  isAuthenticated: initialAuth.isAuthenticated,
 
   setAuth: (user, token, refreshToken = null) => {
-    writeTokens(token, refreshToken);
+    if (!hasValidAdminSessionToken(token)) {
+      clearAllAuthKeys();
+      set({ user: null, token: null, refreshToken: null, isAuthenticated: false });
+      return;
+    }
+    const normalizedToken = token.trim();
+    writeTokens(normalizedToken, refreshToken);
     if (typeof window !== 'undefined') {
       localStorage.setItem(AUTH_STORAGE_KEYS.user, JSON.stringify(user));
     }
-    set({ user, token, refreshToken, isAuthenticated: true });
+    set({
+      user,
+      token: normalizedToken,
+      refreshToken,
+      isAuthenticated: true,
+    });
   },
 
   setTokens: (token, refreshToken = null) => {
-    writeTokens(token, refreshToken);
-    set({ token, refreshToken, isAuthenticated: true });
+    if (!hasValidAdminSessionToken(token)) {
+      clearAllAuthKeys();
+      set({ user: null, token: null, refreshToken: null, isAuthenticated: false });
+      return;
+    }
+    const normalizedToken = token.trim();
+    writeTokens(normalizedToken, refreshToken);
+    set({ token: normalizedToken, refreshToken, isAuthenticated: true });
   },
 
   setToken: (token) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(AUTH_STORAGE_KEYS.token, token);
+    if (!hasValidAdminSessionToken(token)) {
+      clearAllAuthKeys();
+      set({ user: null, token: null, refreshToken: null, isAuthenticated: false });
+      return;
     }
-    set({ token, isAuthenticated: true });
+    const normalizedToken = token.trim();
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(AUTH_STORAGE_KEYS.token, normalizedToken);
+    }
+    set({ token: normalizedToken, isAuthenticated: true });
   },
 
   logout: () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem(AUTH_STORAGE_KEYS.token);
-      localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
-      localStorage.removeItem(AUTH_STORAGE_KEYS.user);
-    }
+    clearAllAuthKeys();
     set({ user: null, token: null, refreshToken: null, isAuthenticated: false });
   },
 }));

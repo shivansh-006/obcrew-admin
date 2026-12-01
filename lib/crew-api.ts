@@ -70,6 +70,16 @@ export interface CrewDetails {
   onboardingType?: OnboardingType | null;
   kycStatus: KycStatus;
   submittedAt?: string | null;
+  telemetryCrewId?: string | null;
+  hasBankDetails?: boolean;
+  bankAccountLast4?: string | null;
+  isOnline?: boolean;
+  isBusy?: boolean;
+  activeBooking?: {
+    id: string;
+    bookingCode: string;
+    status: string;
+  } | null;
   user: { id: string; email: string | null; phoneNumber: string | null; isActive: boolean };
   documents: CrewDocument[];
 }
