@@ -5,74 +5,83 @@ import { Header } from '@/components/layout/Header';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore, AUTH_STORAGE_KEYS, ALLOWED_OBCREW_ROLES } from '@/store/auth.store';
+import { hasValidAdminSessionToken } from '@/lib/auth/session';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isLoaded, setIsLoaded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, token, setAuth } = useAuthStore();
+  const { user, token, setAuth, logout } = useAuthStore();
   const firstCheck = useRef(true);
 
   useEffect(() => {
-    const storedToken = typeof window !== 'undefined' ? localStorage.getItem(AUTH_STORAGE_KEYS.token) : null;
-    const effectiveToken = token || storedToken;
+    const checkSession = () => {
+      const storedToken =
+        typeof window !== 'undefined'
+          ? localStorage.getItem(AUTH_STORAGE_KEYS.token)
+          : null;
+      const effectiveToken = token ?? storedToken;
 
-    if (!effectiveToken) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(AUTH_STORAGE_KEYS.token);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.user);
+      if (!hasValidAdminSessionToken(effectiveToken)) {
+        logout();
+        const search = typeof window !== 'undefined' ? window.location.search : '';
+        const target =
+          firstCheck.current && pathname && pathname.startsWith('/admin')
+            ? `/login?next=${encodeURIComponent(pathname + search)}`
+            : '/login';
+        firstCheck.current = false;
+        setIsLoaded(false);
+        router.replace(target);
+        return;
       }
-      const search = typeof window !== 'undefined' ? window.location.search : '';
-      const target = firstCheck.current && pathname
-        ? `/login?next=${encodeURIComponent(pathname + search)}`
-        : '/login';
-      firstCheck.current = false;
-      setIsLoaded(false);
-      router.replace(target);
-      return;
-    }
 
-    // Hydrate store if user missing
-    if (!user && typeof window !== 'undefined') {
-      try {
-        const storedUser = localStorage.getItem(AUTH_STORAGE_KEYS.user);
-        const storedRefresh = localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
-        if (storedUser) {
-          const parsed = JSON.parse(storedUser);
-          if (parsed?.role && !ALLOWED_OBCREW_ROLES.includes(parsed.role)) {
-            localStorage.removeItem(AUTH_STORAGE_KEYS.token);
-            localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
-            localStorage.removeItem(AUTH_STORAGE_KEYS.user);
-            router.replace('/login?unauthorized=1');
-            return;
+      if (!user && typeof window !== 'undefined') {
+        try {
+          const storedUser = localStorage.getItem(AUTH_STORAGE_KEYS.user);
+          const storedRefresh = localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
+          if (storedUser) {
+            const parsed = JSON.parse(storedUser);
+            if (parsed?.role && !ALLOWED_OBCREW_ROLES.includes(parsed.role)) {
+              logout();
+              setIsLoaded(false);
+              router.replace('/login?unauthorized=1');
+              return;
+            }
+            setAuth(parsed, effectiveToken!, storedRefresh);
           }
-          setAuth(parsed, effectiveToken, storedRefresh);
+        } catch {
+          // Valid JWT exists in storage even if user metadata JSON failed to parse
         }
-      } catch {
-        // Continue
+      } else if (user && !ALLOWED_OBCREW_ROLES.includes(user.role)) {
+        logout();
+        setIsLoaded(false);
+        router.replace('/login?unauthorized=1');
+        return;
       }
-    } else if (user && !ALLOWED_OBCREW_ROLES.includes(user.role)) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(AUTH_STORAGE_KEYS.token);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.user);
-      }
-      router.replace('/login?unauthorized=1');
-      return;
-    }
 
-    firstCheck.current = false;
-    setIsLoaded(true);
-  }, [router, pathname, token, user, setAuth]);
+      firstCheck.current = false;
+      setIsLoaded(true);
+    };
+
+    checkSession();
+
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === null || event.key === AUTH_STORAGE_KEYS.token) {
+        checkSession();
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, [router, pathname, token, user, setAuth, logout]);
 
   if (!isLoaded) {
     return (
       <div className="flex h-screen w-screen items-center justify-center bg-[#FAFBFC]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-medium text-gray-500">Checking authentication...</p>
+          <div className="w-8 h-8 border-4 border-[#074139] border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm font-medium text-gray-500">Verifying admin session…</p>
         </div>
       </div>
     );

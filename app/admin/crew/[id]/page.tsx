@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ArrowLeft, CheckCircle2, XCircle, FileText, Eye, Lock, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, XCircle, FileText, Eye, Lock, Loader2, Radio, Ticket } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
 import { CrewErrorState } from '@/components/crew/CrewErrorState';
 import { DocumentViewerModal } from '@/components/crew/DocumentViewerModal';
@@ -390,13 +390,22 @@ export default function CrewDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/admin/crew"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#074139]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to crew list
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/admin/crew"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#074139]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to crew list
+        </Link>
+        <Link
+          href="/admin/live-map"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#074139] hover:text-[#052E28]"
+        >
+          <Radio className="h-3.5 w-3.5" />
+          Open Live Radar
+        </Link>
+      </div>
 
       {isPending ? (
         <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-10 flex items-center justify-center gap-2 text-xs text-slate-500">
@@ -416,24 +425,51 @@ export default function CrewDetailPage() {
         <>
           {/* Profile */}
           <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-5 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}>
-                {crew.fullName || 'Unnamed crew'}
-              </h1>
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                  crew.serviceType === 'DRIVER'
-                    ? 'bg-cyan-50 text-cyan-800 border border-cyan-200'
-                    : 'bg-amber-50 text-amber-800 border border-amber-200'
-                }`}
-              >
-                {crew.serviceType}
-              </span>
-              <span
-                className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${KYC_STATUS_STYLE[crew.kycStatus]}`}
-              >
-                {formatLabel(crew.kycStatus)}
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1
+                  data-testid="crew-profile-name"
+                  className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}
+                >
+                  {crew.fullName || 'Unnamed crew'}
+                </h1>
+                <span
+                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                    crew.serviceType === 'DRIVER'
+                      ? 'bg-cyan-50 text-cyan-800 border border-cyan-200'
+                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }`}
+                >
+                  {crew.serviceType}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${KYC_STATUS_STYLE[crew.kycStatus]}`}
+                >
+                  {formatLabel(crew.kycStatus)}
+                </span>
+                {typeof crew.isOnline === 'boolean' && (
+                  <span
+                    className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${
+                      crew.isOnline
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-slate-100 text-slate-600 border-slate-200'
+                    }`}
+                  >
+                    {crew.isOnline ? (crew.isBusy ? 'Online · On Trip' : 'Online · Idle') : 'Offline'}
+                  </span>
+                )}
+              </div>
+
+              {crew.activeBooking && (
+                <Link
+                  href={`/admin/bookings/${crew.activeBooking.id}?crewId=${encodeURIComponent(crew.id)}`}
+                  data-testid="profile-active-booking-link"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#074139] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#052E28] transition-colors"
+                >
+                  <Ticket className="h-3.5 w-3.5" />
+                  Active Booking: {crew.activeBooking.bookingCode} ({crew.activeBooking.status})
+                </Link>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
@@ -456,7 +492,39 @@ export default function CrewDetailPage() {
                 </p>
               </div>
             </div>
-            <p className="text-[11px] text-slate-400">ID: {crew.id}</p>
+
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+              <div>
+                <span className="font-semibold text-slate-400 uppercase tracking-wider mr-1.5">
+                  CrewProfile ID:
+                </span>
+                <span data-testid="crew-profile-id" className="font-mono text-slate-700">
+                  {crew.id}
+                </span>
+              </div>
+              <div>
+                <span className="font-semibold text-slate-400 uppercase tracking-wider mr-1.5">
+                  Telemetry ID (User ID):
+                </span>
+                <span data-testid="crew-telemetry-id" className="font-mono text-slate-700">
+                  {crew.telemetryCrewId ?? crew.user?.id ?? 'Unavailable'}
+                </span>
+              </div>
+              {typeof crew.hasBankDetails === 'boolean' && (
+                <div>
+                  <span className="font-semibold text-slate-400 uppercase tracking-wider mr-1.5">
+                    Payout Account:
+                  </span>
+                  <span className="text-slate-700">
+                    {crew.hasBankDetails && crew.bankAccountLast4
+                      ? `Verified (•••• ${crew.bankAccountLast4})`
+                      : crew.hasBankDetails
+                      ? 'Submitted'
+                      : 'Not linked'}
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Documents */}
