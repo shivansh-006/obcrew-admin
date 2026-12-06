@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,6 +9,7 @@ import {
   ArrowLeft,
   Building2,
   CheckCircle2,
+  Eye,
   FileCheck2,
   Landmark,
   Lock,
@@ -23,12 +24,14 @@ import {
 import { InviteDriverModal } from '@/components/vendors/InviteDriverModal';
 import { microgrammaBold } from '@/lib/fonts';
 import { useAuthStore } from '@/store/auth.store';
+import { apiFetch } from '@/lib/api';
 import { apiClient, ApiClientError } from '@/lib/api/client';
 
 interface VendorDocument {
   id: string;
   docType: string;
   status: string;
+  fileUrl?: string | null;
   rejectionReason?: string | null;
   updatedAt?: string;
 }
@@ -126,6 +129,43 @@ export default function VendorAgencyDetailsPage() {
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [notice, setNotice] = useState('');
   const [actionError, setActionError] = useState('');
+  const [previewDoc, setPreviewDoc] = useState<{
+    title: string;
+    objectUrl: string;
+    contentType: string;
+  } | null>(null);
+  const [previewLoadingId, setPreviewLoadingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewDoc?.objectUrl) {
+        URL.revokeObjectURL(previewDoc.objectUrl);
+      }
+    };
+  }, [previewDoc]);
+
+  const handlePreviewDocument = async (doc: VendorDocument) => {
+    setActionError('');
+    setPreviewLoadingId(doc.id);
+    try {
+      const targetUrl = doc.fileUrl || `/admin/vendors/${vendorId}/documents/${doc.id}/file`;
+      const res = await apiFetch(targetUrl);
+      if (!res.ok) {
+        throw new Error(`Unable to load document preview (HTTP ${res.status}).`);
+      }
+      const blob = await res.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      setPreviewDoc({
+        title: doc.docType.replace(/_/g, ' '),
+        objectUrl,
+        contentType: blob.type || res.headers.get('content-type') || 'application/octet-stream',
+      });
+    } catch (err: unknown) {
+      setActionError(err instanceof Error ? err.message : 'Unable to load document preview.');
+    } finally {
+      setPreviewLoadingId(null);
+    }
+  };
 
   // Rejection modal state
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false);
@@ -550,6 +590,16 @@ export default function VendorAgencyDetailsPage() {
                         )}
                       </div>
 
+                      <button
+                        type="button"
+                        disabled={previewLoadingId === doc.id}
+                        onClick={() => handlePreviewDocument(doc)}
+                        className="w-full py-1.5 px-2.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        {previewLoadingId === doc.id ? 'Loading Preview…' : 'Preview Document'}
+                      </button>
+
                       {isAuthorizedForVerification && (
                         <div className="flex items-center gap-2 pt-2 border-t border-slate-200/60">
                           <button
@@ -758,6 +808,51 @@ export default function VendorAgencyDetailsPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Document Preview Modal */}
+      {previewDoc && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
+              <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900 uppercase`}>
+                {previewDoc.title} Preview
+              </h3>
+              <div className="flex items-center gap-2">
+                <a
+                  href={previewDoc.objectUrl}
+                  download={`${previewDoc.title.toLowerCase().replace(/\s+/g, '-')}`}
+                  className="px-2.5 py-1 rounded border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Download
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewDoc(null)}
+                  className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+            <div className="p-4 bg-slate-100 flex-1 overflow-auto flex items-center justify-center min-h-[420px]">
+              {previewDoc.contentType.includes('pdf') ? (
+                <iframe
+                  title={`${previewDoc.title} Preview`}
+                  src={previewDoc.objectUrl}
+                  className="w-full h-[65vh] rounded-lg bg-white border border-slate-200"
+                />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={previewDoc.objectUrl}
+                  alt={previewDoc.title}
+                  className="max-h-[65vh] max-w-full rounded-lg border border-slate-200 bg-white object-contain"
+                />
+              )}
+            </div>
           </div>
         </div>
       )}

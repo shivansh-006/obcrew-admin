@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ShieldCheck, Users } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
@@ -30,28 +31,49 @@ const TABS: {
 export default function CrewVerificationPage() {
   return (
     <QueryClientProvider client={queryClient}>
-      <CrewManagementContent />
+      <Suspense fallback={<div className="p-6 text-xs text-slate-500">Loading crew operations…</div>}>
+        <CrewManagementContent />
+      </Suspense>
     </QueryClientProvider>
   );
 }
 
 function CrewManagementContent() {
-  const [activeTab, setActiveTab] = useState<CrewManagementTab>('pending');
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get('tab') === 'roster' ? 'roster' : 'pending';
+  const initialSearch = searchParams.get('search') ?? '';
+
+  const [activeTab, setActiveTab] = useState<CrewManagementTab>(initialTab);
 
   const [pendingState, setPendingState] = useState<PendingKycState>({
     selectedRole: 'ALL',
-    search: '',
+    search: initialTab === 'pending' ? initialSearch : '',
     page: 1,
   });
 
   const [rosterState, setRosterState] = useState<ActiveRosterState>({
-    search: '',
+    search: initialTab === 'roster' ? initialSearch : '',
     serviceType: 'ALL',
     dutyStatus: 'ALL',
     onboardingType: 'ALL',
     page: 1,
     limit: 10,
   });
+
+  useEffect(() => {
+    const paramTab = searchParams.get('tab');
+    const paramSearch = searchParams.get('search');
+    if (paramTab === 'roster' || paramTab === 'pending') {
+      setActiveTab(paramTab);
+    }
+    if (paramSearch !== null) {
+      if (paramTab === 'roster') {
+        setRosterState((prev) => ({ ...prev, search: paramSearch, page: 1 }));
+      } else {
+        setPendingState((prev) => ({ ...prev, search: paramSearch, page: 1 }));
+      }
+    }
+  }, [searchParams]);
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {

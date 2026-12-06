@@ -59,6 +59,7 @@ function normalizeBooking(raw: unknown, index: number): BookingListItem | null {
     null;
   const crew =
     asRecord(item.assignedCrew) ||
+    asRecord(item.crewProfile) ||
     asRecord(item.crew) ||
     asRecord(item.driver) ||
     asRecord(item.mechanic) ||
@@ -92,8 +93,9 @@ function normalizeBooking(raw: unknown, index: number): BookingListItem | null {
       asText(item.customerPhone),
     serviceType,
     crewName:
+      asText(crew?.fullName) ||
       asText(crew?.name) ||
-      [asText(crew?.firstName), asText(crew?.fullName), asText(crew?.lastName)].filter(Boolean).join(' ') ||
+      [asText(crew?.firstName), asText(crew?.lastName)].filter(Boolean).join(' ') ||
       asText(item.crewName) ||
       asText(item.assignedCrewName),
     status,
@@ -101,6 +103,7 @@ function normalizeBooking(raw: unknown, index: number): BookingListItem | null {
       asNumber(item.totalFare) ??
       asNumber(item.finalFare) ??
       asNumber(item.fare) ??
+      asNumber(item.estimatedFare) ??
       null,
     createdAt: asText(item.createdAt) || asText(item.bookingCreatedAt),
     raw: item,

@@ -10,6 +10,8 @@ export interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   query?: Record<string, QueryValue>;
+  headers?: Record<string, string>;
+  tokenOverride?: string | null;
   signal?: AbortSignal;
   /** On 401, refresh the access token once and retry once. Default: true */
   retryOnUnauthorized?: boolean;
@@ -38,16 +40,25 @@ function buildUrl(path: string, query?: Record<string, QueryValue>): string {
 }
 
 async function send(path: string, options: ApiFetchOptions, token: string | null): Promise<Response> {
-  const { method = 'GET', body, query, signal } = options;
+  const { method = 'GET', body, query, headers, signal } = options;
+  const serializedBody =
+    body === undefined
+      ? undefined
+      : typeof body === 'string' || body instanceof FormData
+        ? body
+        : JSON.stringify(body);
   try {
     return await fetch(buildUrl(path, query), {
       method,
       signal,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+        ...(body !== undefined && !(body instanceof FormData)
+          ? { 'Content-Type': 'application/json' }
+          : {}),
+        ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: serializedBody,
     });
   } catch (err) {
     if ((err as Error)?.name === 'AbortError') throw err;
@@ -134,8 +145,12 @@ function endSession() {
 // ---------- Public helper ----------
 
 export async function apiFetch(path: string, options: ApiFetchOptions = {}): Promise<Response> {
-  const { retryOnUnauthorized = true, redirectOnAuthFailure = true } = options;
-  const token = useAuthStore.getState().token;
+  const {
+    retryOnUnauthorized = true,
+    redirectOnAuthFailure = true,
+    tokenOverride,
+  } = options;
+  const token = tokenOverride ?? useAuthStore.getState().token;
 
   const res = await send(path, options, token);
   if (res.status !== 401 || !retryOnUnauthorized) return res;

@@ -15,8 +15,8 @@ export function useAdminSurveillance() {
   const clear = useSpatialTelemetryStore((state) => state.clearCrewLocations);
 
   useEffect(() => {
-    if (!authenticated || !token || token === 'mock-dev-admin-token') {
-      setStatus(token === 'mock-dev-admin-token' ? 'error' : 'disconnected');
+    if (!authenticated || !token) {
+      setStatus('disconnected');
       clear();
       return;
     }

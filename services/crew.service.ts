@@ -6,8 +6,22 @@ import type {
   UpdateCrewStatusPayload,
   UpdateCrewStatusResponse,
 } from '@/types/crew';
+import { apiFetch, BACKEND_URL } from '@/lib/api';
 
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+async function extractErrorMessage(response: Response, fallback: string): Promise<string> {
+  try {
+    const errBody = (await response.json()) as { message?: string | string[] };
+    if (typeof errBody?.message === 'string' && errBody.message.trim()) {
+      return errBody.message;
+    }
+    if (Array.isArray(errBody?.message) && errBody.message.length > 0) {
+      return errBody.message.join(', ');
+    }
+  } catch {
+    // Ignore JSON parse failure on non-JSON error responses.
+  }
+  return fallback;
+}
 
 /**
  * Fetch paginated APPROVED crew members from GET /admin/crew.
@@ -18,33 +32,17 @@ export async function fetchApprovedCrewRoster(
   params: CrewRosterQueryParams,
   signal?: AbortSignal,
 ): Promise<PaginatedCrewResponse> {
-  const query = new URLSearchParams({
-    kycStatus: 'APPROVED',
-    page: String(params.page),
-    limit: String(params.limit),
-  });
-
-  if (params.serviceType && params.serviceType !== 'ALL') {
-    query.set('serviceType', params.serviceType);
-  }
-
-  if (params.dutyStatus && params.dutyStatus !== 'ALL') {
-    query.set('dutyStatus', params.dutyStatus);
-  }
-
-  if (params.onboardingType && params.onboardingType !== 'ALL') {
-    query.set('onboardingType', params.onboardingType);
-  }
-
-  const trimmedSearch = params.search?.trim();
-  if (trimmedSearch) {
-    query.set('search', trimmedSearch);
-  }
-
-  const response = await fetch(`${BACKEND_URL.replace(/\/$/, '')}/admin/crew?${query}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
+  const response = await apiFetch('/admin/crew', {
+    query: {
+      kycStatus: 'APPROVED',
+      page: params.page,
+      limit: params.limit,
+      serviceType: params.serviceType !== 'ALL' ? params.serviceType : undefined,
+      dutyStatus: params.dutyStatus !== 'ALL' ? params.dutyStatus : undefined,
+      onboardingType: params.onboardingType !== 'ALL' ? params.onboardingType : undefined,
+      search: params.search?.trim() || undefined,
     },
+    tokenOverride: token,
     signal,
   });
 
@@ -52,18 +50,7 @@ export async function fetchApprovedCrewRoster(
     if (response.status === 401 || response.status === 403) {
       throw new Error('AUTHENTICATION');
     }
-    let message = 'CREW_ROSTER_FETCH';
-    try {
-      const errBody = (await response.json()) as { message?: string | string[] };
-      if (typeof errBody?.message === 'string' && errBody.message.trim()) {
-        message = errBody.message;
-      } else if (Array.isArray(errBody?.message) && errBody.message.length > 0) {
-        message = errBody.message.join(', ');
-      }
-    } catch {
-      // Ignore JSON parse failure on non-JSON error responses.
-    }
-    throw new Error(message);
+    throw new Error(await extractErrorMessage(response, 'CREW_ROSTER_FETCH'));
   }
 
   const result: unknown = await response.json();
@@ -109,15 +96,10 @@ export async function fetchCrewDetails(
   crewId: string,
   signal?: AbortSignal,
 ): Promise<CrewDetails> {
-  const response = await fetch(
-    `${BACKEND_URL.replace(/\/$/, '')}/admin/crew/${encodeURIComponent(crewId)}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-      signal,
-    },
-  );
+  const response = await apiFetch(`/admin/crew/${encodeURIComponent(crewId)}`, {
+    tokenOverride: token,
+    signal,
+  });
 
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) {
@@ -126,18 +108,7 @@ export async function fetchCrewDetails(
     if (response.status === 404) {
       throw new Error('NOT_FOUND');
     }
-    let message = 'CREW_DETAILS_FETCH';
-    try {
-      const errBody = (await response.json()) as { message?: string | string[] };
-      if (typeof errBody?.message === 'string' && errBody.message.trim()) {
-        message = errBody.message;
-      } else if (Array.isArray(errBody?.message) && errBody.message.length > 0) {
-        message = errBody.message.join(', ');
-      }
-    } catch {
-      // Ignore JSON parse failure on non-JSON error responses.
-    }
-    throw new Error(message);
+    throw new Error(await extractErrorMessage(response, 'CREW_DETAILS_FETCH'));
   }
 
   const result: unknown = await response.json();
@@ -150,15 +121,17 @@ export async function fetchCrewDetails(
 
 /** Fetch a secured KYC document with Bearer auth and open it in a new browser tab. */
 export async function openSecuredCrewDocument(token: string, fileUrl: string): Promise<void> {
-  const normalizedUrl = fileUrl.startsWith('http')
-    ? fileUrl
-    : `${BACKEND_URL.replace(/\/$/, '')}${fileUrl.startsWith('/') ? '' : '/'}${fileUrl}`;
-
-  const response = await fetch(normalizedUrl, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+  const isBackendPath = !fileUrl.startsWith('http') || fileUrl.startsWith(BACKEND_URL);
+  const response = isBackendPath
+    ? await apiFetch(
+        fileUrl.startsWith(BACKEND_URL) ? fileUrl.slice(BACKEND_URL.length) || '/' : fileUrl,
+        { tokenOverride: token },
+      )
+    : await fetch(fileUrl, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) {
@@ -203,17 +176,11 @@ export async function updateCrewAccountStatus(
     ? { isActive: true }
     : { isActive: false, suspensionReason: payload.suspensionReason.trim() };
 
-  const response = await fetch(
-    `${BACKEND_URL.replace(/\/$/, '')}/admin/crew/${encodeURIComponent(crewId)}/status`,
-    {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(body),
-    },
-  );
+  const response = await apiFetch(`/admin/crew/${encodeURIComponent(crewId)}/status`, {
+    method: 'PATCH',
+    body,
+    tokenOverride: token,
+  });
 
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) {
@@ -222,18 +189,7 @@ export async function updateCrewAccountStatus(
     if (response.status === 404) {
       throw new Error('NOT_FOUND');
     }
-    let message = 'CREW_STATUS_UPDATE_FAILED';
-    try {
-      const errBody = (await response.json()) as { message?: string | string[] };
-      if (typeof errBody?.message === 'string' && errBody.message.trim()) {
-        message = errBody.message;
-      } else if (Array.isArray(errBody?.message) && errBody.message.length > 0) {
-        message = errBody.message.join(', ');
-      }
-    } catch {
-      // Ignore JSON parse failure on non-JSON error responses.
-    }
-    throw new Error(message);
+    throw new Error(await extractErrorMessage(response, 'CREW_STATUS_UPDATE_FAILED'));
   }
 
   const result: unknown = await response.json();

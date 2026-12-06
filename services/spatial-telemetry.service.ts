@@ -1,11 +1,10 @@
 import type { ActiveDispatchPage } from '@/types/spatial-telemetry';
-
-const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000';
+import { apiFetch, BACKEND_URL } from '@/lib/api';
 
 export async function fetchActiveDispatches(token: string, page = 1, limit = 50): Promise<ActiveDispatchPage> {
-  const params = new URLSearchParams({ page: String(page), limit: String(limit) });
-  const response = await fetch(`${BACKEND_URL}/booking/admin/active-dispatches?${params}`, {
-    headers: { Authorization: `Bearer ${token}` },
+  const response = await apiFetch('/booking/admin/active-dispatches', {
+    query: { page, limit },
+    tokenOverride: token,
   });
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) throw new Error('AUTHENTICATION');
@@ -41,5 +40,5 @@ function isDispatch(value: unknown): boolean {
 }
 
 export function getSurveillanceNamespaceUrl(): string {
-  return `${BACKEND_URL.replace(/\/$/, '')}/admin-surveillance`;
+  return `${BACKEND_URL}/admin-surveillance`;
 }

@@ -57,7 +57,7 @@ export function ActiveCrewRosterSection({
 }: ActiveCrewRosterSectionProps) {
   const token = useAuthStore((s) => s.token);
   const authenticated = useAuthStore((s) => s.isAuthenticated);
-  const authUnavailable = !authenticated || !token || token === 'mock-dev-admin-token';
+  const authUnavailable = !authenticated || !token;
 
   const [debouncedSearch, setDebouncedSearch] = useState(state.search);
   const [selectedCrewId, setSelectedCrewId] = useState<string | null>(null);

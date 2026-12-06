@@ -114,7 +114,7 @@ export default function VendorsPage() {
   } = useQuery({
     queryKey: ['vendor-agencies'],
     queryFn: async () => {
-      const response = await apiClient<unknown[]>('/admin/vendors/pending');
+      const response = await apiClient<unknown[]>('/admin/vendors');
       return Array.isArray(response) ? response : [];
     },
     staleTime: 30 * 1000,

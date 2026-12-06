@@ -52,7 +52,8 @@ function normalizeDetail(raw: unknown): BookingDetail | null {
   if (!root) return null;
   const payload = record(root.booking) || record(root.data) || root;
   const customer = record(payload.customer) || record(payload.customerProfile) || null;
-  const crew = record(payload.assignedCrew) || record(payload.crew) || record(payload.driver) || record(payload.mechanic) || null;
+  const crew = record(payload.assignedCrew) || record(payload.crewProfile) || record(payload.crew) || record(payload.driver) || record(payload.mechanic) || null;
+  const crewUser = record(crew?.user);
   const pickup = record(payload.pickup) || record(payload.pickupLocation);
   const destination = record(payload.destination) || record(payload.destinationLocation);
   const vehicle = record(payload.vehicle) || record(payload.vehicleDetails);
@@ -89,18 +90,19 @@ function normalizeDetail(raw: unknown): BookingDetail | null {
     customerPhone: text(customer?.phoneNumber) || text(customer?.phone) || text(payload.customerPhone),
     customerEmail: text(customer?.email) || text(payload.customerEmail),
     crewName:
+      text(crew?.fullName) ||
       text(crew?.name) ||
-      [text(crew?.firstName), text(crew?.fullName), text(crew?.lastName)].filter(Boolean).join(' ') ||
+      [text(crew?.firstName), text(crew?.lastName)].filter(Boolean).join(' ') ||
       text(payload.crewName) ||
       text(payload.assignedCrewName),
-    crewPhone: text(crew?.phoneNumber) || text(crew?.phone) || text(payload.crewPhone),
-    crewProfile: text(crew?.profile) || text(crew?.profileType) || text(payload.crewProfile),
+    crewPhone: text(crew?.phoneNumber) || text(crew?.phone) || text(crewUser?.phoneNumber) || text(payload.crewPhone),
+    crewProfile: text(crew?.profile) || text(crew?.profileType) || text(crew?.serviceType) || (typeof payload.crewProfile === 'string' ? text(payload.crewProfile) : undefined),
     serviceType:
       String(payload.serviceType || '').toUpperCase() === 'RSA_MECHANIC'
         ? 'RSA_MECHANIC'
         : 'CHAUFFEUR',
     status,
-    fare: numberValue(payload.fare) ?? numberValue(payload.totalFare) ?? numberValue(fare?.total),
+    fare: numberValue(payload.finalFare) ?? numberValue(payload.fare) ?? numberValue(payload.totalFare) ?? numberValue(payload.estimatedFare) ?? numberValue(fare?.total),
     createdAt: text(payload.createdAt),
     pickupLocation:
       text(payload.pickupLocation) ||
@@ -110,24 +112,29 @@ function normalizeDetail(raw: unknown): BookingDetail | null {
     destinationLocation:
       text(payload.destinationLocation) ||
       text(payload.destinationAddress) ||
+      text(payload.dropoffAddress) ||
       text(destination?.address) ||
       text(destination?.name),
     pickupCoordinates:
       text(payload.pickupCoordinates) ||
       (pickup?.latitude !== undefined && pickup?.longitude !== undefined
         ? `${String(pickup.latitude)}, ${String(pickup.longitude)}`
-        : undefined),
+        : payload.pickupLat !== undefined && payload.pickupLng !== undefined
+          ? `${String(payload.pickupLat)}, ${String(payload.pickupLng)}`
+          : undefined),
     destinationCoordinates:
       text(payload.destinationCoordinates) ||
       (destination?.latitude !== undefined && destination?.longitude !== undefined
         ? `${String(destination.latitude)}, ${String(destination.longitude)}`
-        : undefined),
+        : payload.dropoffLat !== undefined && payload.dropoffLng !== undefined
+          ? `${String(payload.dropoffLat)}, ${String(payload.dropoffLng)}`
+          : undefined),
     vehicleClass: text(payload.vehicleClass) || text(vehicle?.class) || text(vehicle?.type),
     vehicleDetails: text(payload.vehicleDetails) || text(vehicle?.model) || text(vehicle?.registrationNumber),
     baseFare: numberValue(payload.baseFare) ?? numberValue(fare?.baseFare) ?? numberValue(fare?.base),
     surgeMultiplier: numberValue(payload.surgeMultiplier) ?? numberValue(fare?.surgeMultiplier),
     discount: numberValue(payload.discount) ?? numberValue(fare?.discount),
-    totalFare: numberValue(payload.totalFare) ?? numberValue(payload.finalFare) ?? numberValue(fare?.total),
+    totalFare: numberValue(payload.totalFare) ?? numberValue(payload.finalFare) ?? numberValue(payload.estimatedFare) ?? numberValue(fare?.total),
     platformCommission: numberValue(payload.platformCommission) ?? numberValue(earnings?.platformCommission) ?? numberValue(earnings?.platform),
     crewEarnings: numberValue(payload.crewEarnings) ?? numberValue(earnings?.crewEarnings) ?? numberValue(earnings?.crew),
     otpVerified:

@@ -1,8 +1,25 @@
 'use client';
 
+import { FormEvent, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Bell, Search, ShieldCheck, Menu } from 'lucide-react';
 
 export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void }) {
+  const router = useRouter();
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (!trimmed) return;
+    if (/^OB[-_]/i.test(trimmed)) {
+      router.push('/admin/bookings');
+      return;
+    }
+    router.push(`/admin/crew?tab=roster&search=${encodeURIComponent(trimmed)}`);
+  };
+
   return (
     <header className="h-16 border-b border-[#CAEDE6]/60 bg-white px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20 shrink-0">
       <div className="flex items-center gap-3">
@@ -16,14 +33,22 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void }) 
             <Menu className="h-5 w-5" />
           </button>
         )}
-        <div className="relative w-48 sm:w-72">
-          <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+        <form onSubmit={handleSearch} className="relative w-48 sm:w-72">
+          <button
+            type="submit"
+            aria-label="Search crew or bookings"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#074139]"
+          >
+            <Search className="h-4 w-4" />
+          </button>
           <input
             type="text"
-            placeholder="Search crew, booking ID, or vendor…"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search crew name, phone, or OB-…"
             className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139]/20 transition-all font-sans"
           />
-        </div>
+        </form>
       </div>
 
       <div className="flex items-center gap-3">
@@ -32,10 +57,14 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void }) 
           <span>Core Monolith Connected</span>
         </div>
 
-        <button className="relative p-2 text-gray-400 hover:text-gray-700 rounded-xl hover:bg-[#E6F5F2]/40 transition-colors" type="button" aria-label="Notifications">
+        <Link
+          href="/admin/incidents"
+          title="Open Safety & Incidents"
+          aria-label="Open Safety and Incidents"
+          className="relative p-2 text-gray-500 hover:text-[#074139] rounded-xl hover:bg-[#E6F5F2]/40 transition-colors"
+        >
           <Bell className="h-4 w-4" />
-          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-emerald-600" />
-        </button>
+        </Link>
       </div>
     </header>
   );

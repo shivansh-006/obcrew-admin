@@ -31,13 +31,13 @@ function LiveMapDashboard() {
   const [filter, setFilter] = useState<CrewFilter>('ALL');
   const [radiusVisible, setRadiusVisible] = useState(false);
   const [page, setPage] = useState(1);
-  const dispatchQuery = useQuery({ queryKey: ['admin-active-dispatches', page], queryFn: () => fetchActiveDispatches(token as string, page, 50), enabled: !!token && authenticated && token !== 'mock-dev-admin-token', refetchInterval: 60_000 });
+  const dispatchQuery = useQuery({ queryKey: ['admin-active-dispatches', page], queryFn: () => fetchActiveDispatches(token as string, page, 50), enabled: !!token && authenticated, refetchInterval: 60_000 });
   const crew = useMemo(() => Object.values(crewLocations).filter((person) => filter === 'ALL' || person.role === filter || person.status === filter), [crewLocations, filter]);
   const selectedCrew = selectedCrewId ? crewLocations[selectedCrewId] : undefined;
   const dispatch = dispatchQuery.data?.data.find((item) => item.assignedCrew?.id === selectedCrewId);
   const statusText = connection === 'connected' ? 'Connected' : connection === 'connecting' ? 'Connecting' : connection === 'reconnecting' ? 'Reconnecting' : connection === 'error' ? 'Authentication error' : 'Disconnected';
   const statusStyle = connection === 'connected' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : connection === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-amber-50 border-amber-200 text-amber-800';
-  const authUnavailable = !authenticated || !token || token === 'mock-dev-admin-token';
+  const authUnavailable = !authenticated || !token;
 
   return <div className="space-y-5">
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
