@@ -12,6 +12,7 @@ export interface BookingFilters {
   status?: BookingStatus;
   serviceType?: BookingServiceType;
   dateRange?: string;
+  search?: string;
   page?: number;
   limit?: number;
 }

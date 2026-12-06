@@ -14,7 +14,7 @@ export function Header({ onOpenMobileMenu }: { onOpenMobileMenu?: () => void }) 
     const trimmed = searchQuery.trim();
     if (!trimmed) return;
     if (/^OB[-_]/i.test(trimmed)) {
-      router.push('/admin/bookings');
+      router.push(`/admin/bookings?search=${encodeURIComponent(trimmed)}`);
       return;
     }
     router.push(`/admin/crew?tab=roster&search=${encodeURIComponent(trimmed)}`);

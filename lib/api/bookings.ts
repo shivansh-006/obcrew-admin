@@ -10,6 +10,7 @@ export async function fetchAdminBookings(
       status: filters.status,
       serviceType: filters.serviceType,
       dateRange: filters.dateRange,
+      search: filters.search,
       page: filters.page,
       limit: filters.limit,
     },

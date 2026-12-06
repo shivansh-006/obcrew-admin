@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   AlertCircle,
   Calendar,
@@ -164,15 +165,34 @@ function normalizeResponse(raw: unknown, page: number, limit: number): Paginated
 }
 
 export default function BookingsPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-xs text-slate-500">Loading dispatch operations…</div>}>
+      <BookingsContent />
+    </Suspense>
+  );
+}
+
+function BookingsContent() {
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get('search') ?? '';
   const [statusFilter, setStatusFilter] = useState<BookingStatus | 'ALL'>('ALL');
   const [serviceFilter, setServiceFilter] = useState<BookingServiceType | 'ALL'>('ALL');
   const [dateMode, setDateMode] = useState<'ALL' | 'TODAY' | 'CUSTOM'>('ALL');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [page, setPage] = useState(1);
   const [selectedBookingId, setSelectedBookingId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const limit = 10;
+
+  useEffect(() => {
+    const paramSearch = searchParams.get('search');
+    if (paramSearch !== null) {
+      setSearchTerm(paramSearch);
+      setPage(1);
+    }
+  }, [searchParams]);
 
   const dateRange = useMemo(() => {
     if (dateMode === 'TODAY') {
@@ -189,10 +209,11 @@ export default function BookingsPage() {
       status: statusFilter === 'ALL' ? undefined : statusFilter,
       serviceType: serviceFilter === 'ALL' ? undefined : serviceFilter,
       dateRange,
+      search: searchTerm.trim() || undefined,
       page,
       limit,
     }),
-    [statusFilter, serviceFilter, dateRange, page]
+    [statusFilter, serviceFilter, dateRange, searchTerm, page]
   );
 
   const query = useAdminBookingsQuery(filters);
@@ -224,6 +245,7 @@ export default function BookingsPage() {
     setDateMode('ALL');
     setStartDate('');
     setEndDate('');
+    setSearchTerm('');
     setPage(1);
   };
 
@@ -283,6 +305,19 @@ export default function BookingsPage() {
 
       <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+          <label className="text-[10px] font-bold uppercase text-slate-400">
+            Booking Code / Phone
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(event) => {
+                setSearchTerm(event.target.value);
+                setPage(1);
+              }}
+              placeholder="e.g. OB-123456 or +91..."
+              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs normal-case text-slate-700 outline-none focus:border-[#074139]"
+            />
+          </label>
           <label className="text-[10px] font-bold uppercase text-slate-400">
             Booking Status
             <select
