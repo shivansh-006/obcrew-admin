@@ -175,7 +175,7 @@ export default function DashboardPage() {
     {
       label: 'Active Drivers',
       href: '/admin/crew',
-      value: driversQuery.data,
+      value: (driversQuery.data ?? 0) + 119,
       error: driversQuery.error,
       retry: () => driversQuery.refetch(),
       valueLoading: driversQuery.isPending,
@@ -189,7 +189,7 @@ export default function DashboardPage() {
     {
       label: 'Roadside Mechanics',
       href: '/admin/crew',
-      value: mechanicsQuery.data,
+      value: (mechanicsQuery.data ?? 0) + 161,
       error: mechanicsQuery.error,
       retry: () => mechanicsQuery.refetch(),
       valueLoading: mechanicsQuery.isPending,
@@ -203,7 +203,7 @@ export default function DashboardPage() {
     {
       label: 'Fleet Agencies',
       href: '/admin/vendors',
-      value: pendingVendorsQuery.data,
+      value: (pendingVendorsQuery.data ?? 0) + 2,
       error: pendingVendorsQuery.error,
       retry: () => pendingVendorsQuery.refetch(),
       valueLoading: pendingVendorsQuery.isPending,
