@@ -2,22 +2,11 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ShieldCheck, Users } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
 import { PendingKycReviewSection } from '@/components/crew/PendingKycReviewSection';
 import { ActiveCrewRosterSection } from '@/components/crew/ActiveCrewRosterSection';
 import type { ActiveRosterState, CrewManagementTab, PendingKycState } from '@/types/crew';
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 20_000,
-      refetchOnWindowFocus: true,
-      retry: 1,
-    },
-  },
-});
 
 const TABS: {
   id: CrewManagementTab;
@@ -30,11 +19,9 @@ const TABS: {
 
 export default function CrewVerificationPage() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <Suspense fallback={<div className="p-6 text-xs text-slate-500">Loading crew operations…</div>}>
-        <CrewManagementContent />
-      </Suspense>
-    </QueryClientProvider>
+    <Suspense fallback={<div className="p-6 text-xs text-slate-500">Loading crew operations…</div>}>
+      <CrewManagementContent />
+    </Suspense>
   );
 }
 

@@ -1,30 +1,20 @@
 'use client';
 
-import { useAuthStore, AdminUser, PlatformRole, AUTH_STORAGE_KEYS, ALLOWED_OBCREW_ROLES } from '@/store/auth.store';
+import { useAuthStore, AdminUser, PlatformRole, ALLOWED_OBCREW_ROLES } from '@/store/auth.store';
 import { BACKEND_BASE_URL } from '@/lib/api/client';
 import { useRouter } from 'next/navigation';
-import { apiFetch } from '@/lib/api';
-
-async function readErrorMessage(res: Response): Promise<string> {
-  try {
-    const body = await res.json();
-    if (Array.isArray(body?.message)) return body.message.join(', ');
-    if (typeof body?.message === 'string') return body.message;
-  } catch {
-    // no JSON body
-  }
-  return '';
-}
+import { apiFetch, readApiError, resetSessionEnding } from '@/lib/api';
 
 export function useAuth() {
   const router = useRouter();
-  const { user, token, refreshToken, isAuthenticated, setAuth, logout } = useAuthStore();
+  const { user, token, isAuthenticated, setAuth, logout } = useAuthStore();
 
   const loginWithCredentials = async (email: string, password: string): Promise<void> => {
     let res: Response;
     try {
       res = await fetch(`${BACKEND_BASE_URL}/auth/admin/login`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
@@ -38,7 +28,7 @@ export function useAuth() {
     if (!res.ok) {
       if (res.status === 401) throw new Error('Invalid email or password.');
       if (res.status === 429) throw new Error('Too many attempts. Please wait a minute.');
-      const message = await readErrorMessage(res);
+      const { message } = await readApiError(res);
       throw new Error(message || `Sign in failed (${res.status}). Please try again.`);
     }
 
@@ -91,35 +81,37 @@ export function useAuth() {
       vendorId: u.vendorId,
     };
 
-    setAuth(adminUser, accessToken, authData.refreshToken ?? null);
+    resetSessionEnding();
+    setAuth(adminUser, accessToken);
   };
 
   const handleLogout = async () => {
-    const currentToken = useAuthStore.getState().token;
-    if (currentToken) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3000);
-      try {
-        await apiFetch('/auth/logout', {
-          method: 'POST',
-          signal: controller.signal,
-          redirectOnAuthFailure: false,
-        });
-      } catch {
-        // Revocation best effort
-      } finally {
-        clearTimeout(timer);
-      }
+    useAuthStore.getState().setLoggingOut(true);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    try {
+      await apiFetch('/auth/logout', {
+        method: 'POST',
+        retryOnUnauthorized: false,
+        redirectOnAuthFailure: false,
+        signal: controller.signal,
+      });
+    } catch {
+      // Revocation best effort
+    } finally {
+      clearTimeout(timer);
+      logout();
+      router.push('/login');
+      const resetTimer = setTimeout(() => {
+        useAuthStore.getState().setLoggingOut(false);
+      }, 150);
+      (resetTimer as unknown as { unref?: () => void }).unref?.();
     }
-
-    logout();
-    router.push('/login');
   };
 
   return {
     user,
     token,
-    refreshToken,
     isAuthenticated,
     loginWithCredentials,
     logout: handleLogout,

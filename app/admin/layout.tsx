@@ -4,68 +4,90 @@ import { Sidebar } from '@/components/layout/Sidebar';
 import { Header } from '@/components/layout/Header';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { useAuthStore, AUTH_STORAGE_KEYS, ALLOWED_OBCREW_ROLES } from '@/store/auth.store';
+import {
+  useAuthStore,
+  AUTH_STORAGE_KEYS,
+  ALLOWED_OBCREW_ROLES,
+  decodeJwtPayload,
+  hydrateUserFromJwt,
+  type AdminUser,
+} from '@/store/auth.store';
+import { tryRestoreSession } from '@/lib/api';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [isLoaded, setIsLoaded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { user, token, setAuth } = useAuthStore();
+  const { user, token, isLoggingOut, setAuth, logout } = useAuthStore();
   const firstCheck = useRef(true);
 
   useEffect(() => {
-    const storedToken = typeof window !== 'undefined' ? localStorage.getItem(AUTH_STORAGE_KEYS.token) : null;
-    const effectiveToken = token || storedToken;
+    let cancelled = false;
 
-    if (!effectiveToken) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(AUTH_STORAGE_KEYS.token);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.user);
+    const verifySession = async () => {
+      if (isLoggingOut || useAuthStore.getState().isLoggingOut) {
+        setIsLoaded(false);
+        return;
       }
-      const search = typeof window !== 'undefined' ? window.location.search : '';
-      const target = firstCheck.current && pathname
-        ? `/login?next=${encodeURIComponent(pathname + search)}`
-        : '/login';
-      firstCheck.current = false;
-      setIsLoaded(false);
-      router.replace(target);
-      return;
-    }
 
-    // Hydrate store if user missing
-    if (!user && typeof window !== 'undefined') {
-      try {
-        const storedUser = localStorage.getItem(AUTH_STORAGE_KEYS.user);
-        const storedRefresh = localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
-        if (storedUser) {
-          const parsed = JSON.parse(storedUser);
-          if (parsed?.role && !ALLOWED_OBCREW_ROLES.includes(parsed.role)) {
-            localStorage.removeItem(AUTH_STORAGE_KEYS.token);
-            localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
-            localStorage.removeItem(AUTH_STORAGE_KEYS.user);
-            router.replace('/login?unauthorized=1');
-            return;
+      let effectiveToken = token;
+      if (!effectiveToken) {
+        const restored = await tryRestoreSession();
+        if (cancelled || useAuthStore.getState().isLoggingOut) return;
+        effectiveToken = restored ? useAuthStore.getState().token : null;
+      }
+
+      if (!effectiveToken) {
+        logout();
+        const search = typeof window !== 'undefined' ? window.location.search : '';
+        const target = firstCheck.current && pathname
+          ? `/login?next=${encodeURIComponent(pathname + search)}`
+          : '/login';
+        firstCheck.current = false;
+        setIsLoaded(false);
+        router.replace(target);
+        return;
+      }
+
+      // Always validate role from JWT claims first (even if obcrew_user was cleared or tampered in localStorage)
+      const claims = decodeJwtPayload(effectiveToken);
+      let candidateUser: AdminUser | null = useAuthStore.getState().user ?? user;
+
+      if (!candidateUser && typeof window !== 'undefined') {
+        try {
+          const storedUser = localStorage.getItem(AUTH_STORAGE_KEYS.user);
+          if (storedUser) {
+            candidateUser = JSON.parse(storedUser) as AdminUser;
           }
-          setAuth(parsed, effectiveToken, storedRefresh);
+        } catch {
+          // Ignore malformed stored user metadata
         }
-      } catch {
-        // Continue
       }
-    } else if (user && !ALLOWED_OBCREW_ROLES.includes(user.role)) {
-      if (typeof window !== 'undefined') {
-        localStorage.removeItem(AUTH_STORAGE_KEYS.token);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.refreshToken);
-        localStorage.removeItem(AUTH_STORAGE_KEYS.user);
-      }
-      router.replace('/login?unauthorized=1');
-      return;
-    }
 
-    firstCheck.current = false;
-    setIsLoaded(true);
-  }, [router, pathname, token, user, setAuth]);
+      const hydratedUser = hydrateUserFromJwt(effectiveToken, candidateUser);
+      const effectiveRole = claims?.role ?? hydratedUser?.role;
+
+      if (!effectiveRole || !ALLOWED_OBCREW_ROLES.includes(effectiveRole)) {
+        logout();
+        setIsLoaded(false);
+        router.replace('/login?unauthorized=1');
+        return;
+      }
+
+      if (hydratedUser && (!useAuthStore.getState().user || useAuthStore.getState().user?.role !== hydratedUser.role)) {
+        setAuth(hydratedUser, effectiveToken);
+      }
+
+      firstCheck.current = false;
+      setIsLoaded(true);
+    };
+
+    void verifySession();
+    return () => {
+      cancelled = true;
+    };
+  }, [router, pathname, token, user, isLoggingOut, setAuth, logout]);
 
   if (!isLoaded) {
     return (

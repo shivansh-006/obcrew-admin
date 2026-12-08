@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { microgrammaBold } from '@/lib/fonts';
 import { useAuth } from '@/hooks/useAuth';
+import { useAuthStore } from '@/store/auth.store';
 
 const WAYPOINTS = [
   { label: 'Dispatch', desc: 'Spatial Routing' },
@@ -21,6 +22,10 @@ function ObCrewLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { loginWithCredentials } = useAuth();
+
+  useEffect(() => {
+    useAuthStore.getState().setLoggingOut(false);
+  }, []);
 
   const isSessionExpired = searchParams.get('expired') === '1';
   const isUnauthorized = searchParams.get('unauthorized') === '1';

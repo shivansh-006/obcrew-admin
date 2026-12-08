@@ -179,12 +179,13 @@ async function runBrowserTests() {
 
     const postLoginUrl = await cdp.eval('window.location.href');
     console.log(`Post-login URL: ${postLoginUrl}`);
-    const tokenStored = await cdp.eval(`Boolean(localStorage.getItem('obcrew_token'))`);
-    console.log(`Token stored in localStorage: ${tokenStored}`);
-    if (!tokenStored) {
-      throw new Error('Login failed: obcrew_token was not saved to localStorage.');
+    const hasLeakedToken = await cdp.eval(`Boolean(localStorage.getItem('obcrew_token') || localStorage.getItem('obcrew_refresh_token'))`);
+    if (hasLeakedToken) {
+      throw new Error('Security regression: auth tokens should not be stored in localStorage.');
     }
-    await cdp.screenshot('audit/screenshots/02-authenticated-dashboard.png');
+    if (postLoginUrl.includes('/login')) {
+      throw new Error('Login failed: remained on /login after submitting valid credentials.');
+    }
     console.log('✅ PASS: Admin successfully authenticated with backend and redirected.');
 
     // -------------------------------------------------------------------------

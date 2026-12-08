@@ -77,7 +77,8 @@ function DocumentRow({
       setShowReject(false);
       form.reset();
       queryClient.invalidateQueries({ queryKey: ['crew', 'details', crewId] });
-      queryClient.invalidateQueries({ queryKey: ['crew', 'pending'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'crew', 'pending'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'pending-crew'] });
     },
   });
 
@@ -254,7 +255,8 @@ function FinalDecisionCard({ crew }: { crew: CrewDetails }) {
       setMode('idle');
       form.reset();
       queryClient.invalidateQueries({ queryKey: ['crew', 'details', crew.id] });
-      queryClient.invalidateQueries({ queryKey: ['crew', 'pending'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'crew', 'pending'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'pending-crew'] });
     },
   });
 

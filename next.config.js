@@ -6,11 +6,23 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
-        hostname: '**',
+        hostname: '*.obpark.in',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.obrive.com',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.amazonaws.com',
       },
       {
         protocol: 'http',
-        hostname: '**',
+        hostname: 'localhost',
+      },
+      {
+        protocol: 'http',
+        hostname: '127.0.0.1',
       },
     ],
   },

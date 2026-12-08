@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useMemo, useState } from 'react';
-import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, Radio, RefreshCw, Users, BriefcaseBusiness } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
 import { useAdminSurveillance } from '@/hooks/useAdminSurveillance';
@@ -14,10 +14,9 @@ import { MapControls, MapEmpty } from '@/components/map/MapControls';
 import { CrewDetailsDrawer } from '@/components/map/CrewDetailsDrawer';
 
 const SpatialMap = dynamic(() => import('@/components/map/SpatialMap'), { ssr: false, loading: () => <div className="h-full min-h-[420px] animate-pulse bg-slate-100" /> });
-const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 20_000, refetchOnWindowFocus: true, retry: 1 } } });
 
 export default function LiveMapPage() {
-  return <QueryClientProvider client={queryClient}><LiveMapDashboard /></QueryClientProvider>;
+  return <LiveMapDashboard />;
 }
 
 function LiveMapDashboard() {

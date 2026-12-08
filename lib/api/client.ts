@@ -1,5 +1,5 @@
-import { apiFetch, BACKEND_URL } from '@/lib/api';
-import { AUTH_STORAGE_KEYS, useAuthStore } from '@/store/auth.store';
+import { apiFetch, BACKEND_URL, readApiError } from '@/lib/api';
+import { useAuthStore } from '@/store/auth.store';
 
 export const BACKEND_BASE_URL = BACKEND_URL;
 
@@ -16,12 +16,7 @@ export class ApiClientError extends Error {
 }
 
 export function getAuthToken(): string | null {
-  const storeToken = useAuthStore.getState().token;
-  if (storeToken) return storeToken;
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem(AUTH_STORAGE_KEYS.token);
-  }
-  return null;
+  return useAuthStore.getState().token;
 }
 
 export interface RequestOptions extends Omit<RequestInit, 'method' | 'headers'> {
@@ -55,23 +50,7 @@ export async function apiClient<T>(
   });
 
   if (!response.ok) {
-    const errorBody = await response.text();
-    let parsedMessage = errorBody;
-    let parsedData: unknown = undefined;
-
-    try {
-      const json = JSON.parse(errorBody);
-      parsedData = json;
-      parsedMessage = Array.isArray(json.message)
-        ? json.message.join(', ')
-        : json.message || errorBody;
-    } catch {
-      // Retain plain text errorBody
-    }
-
-    if (response.status === 401 && typeof window !== 'undefined') {
-      useAuthStore.getState().logout();
-    }
+    const { message: parsedMessage, data: parsedData } = await readApiError(response);
 
     throw new ApiClientError(
       response.status,

@@ -1,4 +1,4 @@
-import { AUTH_STORAGE_KEYS, useAuthStore } from '@/store/auth.store';
+import { useAuthStore, decodeJwtPayload, type AdminUser, type PlatformRole } from '@/store/auth.store';
 
 export const BACKEND_URL = (
   process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:4000'
@@ -50,6 +50,7 @@ async function send(path: string, options: ApiFetchOptions, token: string | null
   try {
     return await fetch(buildUrl(path, query), {
       method,
+      credentials: 'include',
       signal,
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -66,6 +67,21 @@ async function send(path: string, options: ApiFetchOptions, token: string | null
   }
 }
 
+export async function readApiError(res: Response): Promise<{ message: string; data?: unknown }> {
+  const rawBody = await res.text().catch(() => '');
+  let data: unknown = undefined;
+  let message = rawBody;
+  try {
+    const json = JSON.parse(rawBody);
+    data = json;
+    if (Array.isArray(json?.message)) message = json.message.join(', ');
+    else if (typeof json?.message === 'string') message = json.message;
+  } catch {
+    // Plain text or empty error body
+  }
+  return { message: message.trim(), data };
+}
+
 // ---------- Token refresh (one at a time) ----------
 
 let refreshInFlight: Promise<string | null> | null = null;
@@ -79,45 +95,79 @@ async function runWithLock<T>(task: () => Promise<T>): Promise<T> {
 }
 
 async function doRefresh(failedToken: string | null): Promise<string | null> {
-  const { setTokens } = useAuthStore.getState();
+  const { setAuth, setToken, token: currentToken, user: currentUser } = useAuthStore.getState();
 
-  // Another request or tab may already have refreshed while we waited
-  const latestToken = localStorage.getItem(AUTH_STORAGE_KEYS.token);
-  if (latestToken && latestToken !== failedToken) {
-    setTokens(latestToken, localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken));
-    return latestToken;
+  // Another concurrent request may already have refreshed while we waited
+  if (currentToken && currentToken !== failedToken) {
+    return currentToken;
   }
-
-  const refreshToken = localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
-  if (!refreshToken) return null;
 
   let res: Response;
   try {
     res = await fetch(buildUrl('/auth/refresh'), {
       method: 'POST',
+      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken }),
+      body: '{}',
     });
   } catch {
     throw new NetworkError();
   }
 
   if (!res.ok) {
-    // Without browser locks, another tab may have used the token first: use its result
-    const nowToken = localStorage.getItem(AUTH_STORAGE_KEYS.token);
-    const nowRefresh = localStorage.getItem(AUTH_STORAGE_KEYS.refreshToken);
-    if (nowToken && nowRefresh && nowRefresh !== refreshToken) {
-      setTokens(nowToken, nowRefresh);
-      return nowToken;
-    }
     return null;
   }
 
   const data = await res.json().catch(() => null);
-  if (!data?.accessToken) return null;
+  if (!data?.accessToken || typeof data.accessToken !== 'string') return null;
 
-  setTokens(data.accessToken, data.refreshToken ?? null);
-  return data.accessToken as string;
+  sessionEnding = false;
+
+  const claims = decodeJwtPayload(data.accessToken);
+  const returnedUser = data.user && typeof data.user === 'object'
+    ? (data.user as {
+        id?: string;
+        email?: string;
+        name?: string;
+        firstName?: string;
+        lastName?: string;
+        role?: PlatformRole;
+        phoneNumber?: string | null;
+        vendorId?: string | null;
+      })
+    : null;
+  const extractedRole = (returnedUser?.role ?? data.role ?? claims?.role ?? currentUser?.role) as PlatformRole | undefined;
+
+  if (extractedRole) {
+    const email = returnedUser?.email || (typeof claims?.email === 'string' ? claims.email : '') || currentUser?.email || '';
+    const name =
+      returnedUser?.name ||
+      [returnedUser?.firstName, returnedUser?.lastName].filter(Boolean).join(' ').trim() ||
+      (typeof claims?.name === 'string' && claims.name.trim()) ||
+      [claims?.firstName, claims?.lastName].filter((v): v is string => typeof v === 'string' && v.trim().length > 0).join(' ').trim() ||
+      currentUser?.name ||
+      (email ? email.split('@')[0] : 'Admin');
+
+    const syncedUser: AdminUser = {
+      id:
+        returnedUser?.id ||
+        (typeof claims?.sub === 'string' && claims.sub) ||
+        (typeof claims?.id === 'string' && claims.id) ||
+        (typeof claims?.userId === 'string' && claims.userId) ||
+        currentUser?.id ||
+        '',
+      name,
+      email,
+      role: extractedRole,
+      phoneNumber: returnedUser?.phoneNumber ?? (claims?.phoneNumber !== undefined ? claims.phoneNumber : currentUser?.phoneNumber),
+      vendorId: returnedUser?.vendorId ?? (claims?.vendorId !== undefined ? claims.vendorId : currentUser?.vendorId),
+    };
+    setAuth(syncedUser, data.accessToken);
+  } else {
+    setToken(data.accessToken);
+  }
+
+  return data.accessToken;
 }
 
 function refreshAccessToken(failedToken: string | null): Promise<string | null> {
@@ -129,17 +179,39 @@ function refreshAccessToken(failedToken: string | null): Promise<string | null> 
   return refreshInFlight;
 }
 
+export async function tryRestoreSession(force = false): Promise<boolean> {
+  const currentToken = useAuthStore.getState().token;
+  if (currentToken && !force) return true;
+  try {
+    return Boolean(await refreshAccessToken(force ? currentToken : null));
+  } catch {
+    return false;
+  }
+}
+
 let sessionEnding = false;
+
+export function resetSessionEnding(): void {
+  sessionEnding = false;
+}
+
+useAuthStore.subscribe((state) => {
+  if (state.token) {
+    sessionEnding = false;
+  }
+});
 
 function endSession() {
   if (sessionEnding || typeof window === 'undefined') return;
+  const onLogin = window.location.pathname.startsWith('/login');
+  if (onLogin) {
+    useAuthStore.getState().logout();
+    return;
+  }
   sessionEnding = true;
   const next = window.location.pathname + window.location.search;
-  const onLogin = window.location.pathname.startsWith('/login');
   useAuthStore.getState().logout();
-  if (!onLogin) {
-    window.location.replace(`/login?expired=1&next=${encodeURIComponent(next)}`);
-  }
+  window.location.replace(`/login?expired=1&next=${encodeURIComponent(next)}`);
 }
 
 // ---------- Public helper ----------

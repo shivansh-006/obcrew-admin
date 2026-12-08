@@ -119,19 +119,27 @@ export async function fetchCrewDetails(
   return result;
 }
 
-/** Fetch a secured KYC document with Bearer auth and open it in a new browser tab. */
+/** Fetch a secured KYC document with Bearer auth on backend paths only (never leak JWT to external URLs). */
 export async function openSecuredCrewDocument(token: string, fileUrl: string): Promise<void> {
-  const isBackendPath = !fileUrl.startsWith('http') || fileUrl.startsWith(BACKEND_URL);
+  const backendOrigin = new URL(BACKEND_URL).origin;
+  let isBackendPath = false;
+  let backendRelativePath = fileUrl;
+
+  try {
+    const parsed = new URL(fileUrl, BACKEND_URL);
+    if (parsed.origin === backendOrigin) {
+      isBackendPath = true;
+      backendRelativePath = fileUrl.startsWith(BACKEND_URL)
+        ? fileUrl.slice(BACKEND_URL.length) || '/'
+        : `${parsed.pathname}${parsed.search}`;
+    }
+  } catch {
+    isBackendPath = !fileUrl.startsWith('http') && !fileUrl.startsWith('//');
+  }
+
   const response = isBackendPath
-    ? await apiFetch(
-        fileUrl.startsWith(BACKEND_URL) ? fileUrl.slice(BACKEND_URL.length) || '/' : fileUrl,
-        { tokenOverride: token },
-      )
-    : await fetch(fileUrl, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    ? await apiFetch(backendRelativePath, { tokenOverride: token })
+    : await fetch(fileUrl);
 
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) {

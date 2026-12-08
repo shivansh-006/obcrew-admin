@@ -1,4 +1,4 @@
-import { apiFetch, NetworkError } from '@/lib/api';
+import { apiFetch, NetworkError, readApiError } from '@/lib/api';
 
 // ---------- Types (match obpark-backend) ----------
 
@@ -108,14 +108,7 @@ export class CrewApiError extends Error {
 type QueryValue = string | number | undefined;
 
 async function toError(res: Response): Promise<CrewApiError> {
-  let message = '';
-  try {
-    const body = await res.json();
-    if (Array.isArray(body?.message)) message = body.message.join(', ');
-    else if (typeof body?.message === 'string') message = body.message;
-  } catch {
-    // no JSON body
-  }
+  let { message } = await readApiError(res);
 
   if (!message) {
     if (res.status === 401) message = 'Your session has expired. Please sign in again.';
