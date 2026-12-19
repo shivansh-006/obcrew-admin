@@ -91,17 +91,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (!isLoaded) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#FAFBFC]">
+      <div className="flex h-screen w-screen items-center justify-center bg-[#D0DDD4]">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm font-medium text-gray-500">Checking authentication...</p>
+          <div className="w-8 h-8 border-4 border-[#2A2720] border-t-[#D5E24A] rounded-full animate-spin" />
+          <p className="text-sm font-medium text-[#263431]">Checking authentication...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-[#FAFBFC] text-gray-900 overflow-hidden font-sans">
+    <div className="flex h-screen bg-[#D0DDD4] text-[#263431] overflow-hidden font-sans">
       {/* Desktop Sidebar */}
       <aside className="sticky top-0 h-screen hidden md:flex shrink-0 z-30">
         <Sidebar />
@@ -111,7 +111,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-[#101817]/50 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 h-full">
@@ -121,9 +121,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       )}
 
       {/* Main Content Area */}
-      <div className="flex flex-col flex-1 min-w-0 bg-[#FAFBFC] overflow-hidden">
+      <div className="flex flex-col flex-1 min-w-0 bg-[#D0DDD4] overflow-hidden">
         <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto bg-[#FAFBFC] p-4 sm:p-6 md:p-8">
+        <main className="flex-1 overflow-y-auto bg-[#D0DDD4] p-4 sm:p-6 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             {children}
           </div>

@@ -220,19 +220,19 @@ export default function SettlementsPage() {
       {/* Page Title & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}>
+          <h1 className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720] tracking-wide`}>
             Settlement Ledgers & Disbursals
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#78857F] mt-1">
             Authoritative payout settlement registry for verified chauffeurs, mechanics, and corporate fleet retainers.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Billing Cycle Selector */}
-          <div className="flex items-center gap-1.5 bg-white border border-[#CAEDE6]/60 rounded-xl px-2.5 py-1.5 shadow-2xs text-xs">
-            <Calendar className="h-3.5 w-3.5 text-gray-400 shrink-0" />
-            <label htmlFor="billing-cycle" className="text-[11px] font-semibold text-gray-600">
+          <div className="flex items-center gap-1.5 bg-white border border-[#A3B197]/50 rounded-xl px-2.5 py-1.5 shadow-2xs text-xs">
+            <Calendar className="h-3.5 w-3.5 text-[#78857F] shrink-0" />
+            <label htmlFor="billing-cycle" className="text-[11px] font-semibold text-[#78857F]">
               Cycle:
             </label>
             <input
@@ -240,7 +240,7 @@ export default function SettlementsPage() {
               type="month"
               value={selectedCycle}
               onChange={(e) => setSelectedCycle(e.target.value)}
-              className="bg-transparent text-xs text-gray-800 font-medium outline-none cursor-pointer"
+              className="bg-transparent text-xs text-[#263431] font-medium outline-none cursor-pointer"
             />
           </div>
 
@@ -248,7 +248,7 @@ export default function SettlementsPage() {
             onClick={handleRefresh}
             disabled={isRefreshing}
             title="Refresh financial data"
-            className="p-2 bg-white border border-[#CAEDE6]/60 rounded-xl text-gray-600 hover:bg-[#E6F5F2]/40 transition-colors shadow-2xs disabled:opacity-50"
+            className="p-2 bg-white border border-[#A3B197]/50 rounded-xl text-[#263431] hover:bg-[#EAF2EF] transition-colors shadow-2xs disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
           </button>
@@ -256,7 +256,7 @@ export default function SettlementsPage() {
           <button
             onClick={handleExportCSV}
             disabled={!hasExportableData}
-            className="px-3.5 py-2 rounded-xl bg-white border border-[#CAEDE6]/60 text-xs font-semibold text-[#074139] hover:bg-[#E6F5F2]/40 flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-3.5 py-2 rounded-xl bg-white border border-[#A3B197]/50 text-xs font-semibold text-[#2A2720] hover:bg-[#EAF2EF] flex items-center gap-1.5 transition-colors shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Download className="h-3.5 w-3.5" />
             <span>Export Settlement Sheet</span>
@@ -305,14 +305,14 @@ export default function SettlementsPage() {
       </div>
 
       {/* Tabs Selection Bar */}
-      <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
+      <div className="flex items-center justify-between border-b border-[#A3B197]/40 pb-2">
         <div className="flex items-center gap-2">
           <button
             onClick={() => setActiveTab('PENDING_PAYOUTS')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === 'PENDING_PAYOUTS'
-                ? 'bg-[#074139] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
+                : 'text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
             }`}
           >
             Pending Crew Payouts ({pendingCrews.length})
@@ -321,8 +321,8 @@ export default function SettlementsPage() {
             onClick={() => setActiveTab('VENDOR_RETAINERS')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === 'VENDOR_RETAINERS'
-                ? 'bg-[#074139] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
+                : 'text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
             }`}
           >
             Agency Retainers ({pendingVendors.length})
@@ -331,15 +331,15 @@ export default function SettlementsPage() {
             onClick={() => setActiveTab('GLOBAL_LEDGER')}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
               activeTab === 'GLOBAL_LEDGER'
-                ? 'bg-[#074139] text-white shadow-sm'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
+                : 'text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
             }`}
           >
             Booking Split Ledgers ({globalLedger.length})
           </button>
         </div>
 
-        <span className="text-[11px] text-slate-400 hidden sm:inline font-mono">
+        <span className="text-[11px] text-[#78857F] hidden sm:inline font-mono">
           {activeTab === 'PENDING_PAYOUTS'
             ? 'GET /admin/crew/payouts/pending'
             : activeTab === 'VENDOR_RETAINERS'
@@ -350,17 +350,17 @@ export default function SettlementsPage() {
 
       {/* Tab 1: Pending Crew Payouts Queue (Active & Verified) */}
       {activeTab === 'PENDING_PAYOUTS' && (
-        <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-[#CAEDE6]/60 flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#A3B197]/45 shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-[#A3B197]/35 flex items-center justify-between">
             <div>
-              <h3 className={`${microgrammaBold.className} text-xs font-bold text-slate-900`}>
+              <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#2A2720]`}>
                 Actionable Crew Disbursal Queue
               </h3>
-              <p className="text-[10px] text-slate-400 mt-0.5">
+              <p className="text-[10px] text-[#78857F] mt-0.5">
                 Record an externally executed bank transfer or UPI payment to settle pending driver/mechanic earnings.
               </p>
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-[#78857F]">
               Total: {formatCurrency(totalPendingCrewAmount)}
             </span>
           </div>
@@ -368,68 +368,68 @@ export default function SettlementsPage() {
           {pendingCrewPayoutsQuery.isLoading ? (
             <div className="p-8 space-y-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between p-4 border border-slate-100 rounded-lg animate-pulse">
+                <div key={i} className="flex items-center justify-between p-4 border border-[#A3B197]/30 rounded-lg animate-pulse">
                   <div className="space-y-2">
-                    <div className="h-4 w-40 bg-slate-100 rounded" />
-                    <div className="h-3 w-60 bg-slate-50 rounded" />
+                    <div className="h-4 w-40 bg-[#EAF2EF] rounded" />
+                    <div className="h-3 w-60 bg-[#EAF2EF]/70 rounded" />
                   </div>
-                  <div className="h-8 w-24 bg-slate-100 rounded" />
+                  <div className="h-8 w-24 bg-[#EAF2EF] rounded" />
                 </div>
               ))}
             </div>
           ) : pendingCrewPayoutsQuery.isError ? (
             <div className="p-12 text-center space-y-3">
-              <div className="h-10 w-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+              <div className="h-10 w-10 rounded-full bg-[#D94B45]/12 text-[#D94B45] flex items-center justify-center mx-auto">
                 <AlertCircle className="h-5 w-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-900">Failed to Load Crew Payouts</p>
-                <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                <p className="text-xs font-bold text-[#2A2720]">Failed to Load Crew Payouts</p>
+                <p className="text-[11px] text-[#78857F] max-w-sm mx-auto">
                   {pendingCrewPayoutsQuery.error.message || 'Unable to connect to obpark-backend on port 3001.'}
                 </p>
               </div>
               <button
                 onClick={() => pendingCrewPayoutsQuery.refetch()}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#EAF2EF] hover:bg-[#D0DDD4] text-xs font-semibold text-[#263431] transition-colors"
               >
                 Retry
               </button>
             </div>
           ) : pendingCrews.length === 0 ? (
             <div className="p-12 text-center space-y-3">
-              <div className="h-10 w-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+              <div className="h-10 w-10 rounded-full bg-[#23865A]/12 text-[#23865A] flex items-center justify-center mx-auto border border-[#23865A]/30">
                 <Wallet className="h-5 w-5" />
               </div>
               <div>
-                <p className={`${microgrammaBold.className} text-xs font-bold text-slate-800`}>
+                <p className={`${microgrammaBold.className} text-xs font-bold text-[#2A2720]`}>
                   All Crew Earnings Settled
                 </p>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-[#78857F] mt-1">
                   There are currently no unpaid earnings in the driver and mechanic payout queue.
                 </p>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#A3B197]/25">
               {pendingCrews.map((crew: any) => (
                 <div
                   key={crew.crewProfileId}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#EAF2EF]/45 transition-colors"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-bold text-[#2A2720]">
                         {crew.fullName || 'Crew Partner'}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EAF2EF] text-[#263431]">
                         {crew.pendingJobs ?? crew.pendingJobsCount ?? 0} job(s)
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="text-[11px] text-[#78857F] flex flex-wrap items-center gap-x-4 gap-y-1">
                       <span>Phone: {crew.phoneNumber || crew.user?.phoneNumber || 'N/A'}</span>
                       <span>Email: {crew.email || crew.user?.email || 'N/A'}</span>
-                      <span className="font-mono text-slate-600">
+                      <span className="font-mono text-[#263431]">
                         Bank A/C: {crew.bankAccountMasked || maskBankAccount(crew.bankAccountNumber)}
                       </span>
                     </div>
@@ -437,17 +437,17 @@ export default function SettlementsPage() {
 
                   <div className="flex items-center gap-4 self-start sm:self-center">
                     <div className="text-right">
-                      <span className="text-[10px] text-slate-400 block font-medium uppercase">
+                      <span className="text-[10px] text-[#78857F] block font-medium uppercase">
                         Unpaid Net
                       </span>
-                      <span className="text-sm font-bold text-emerald-700 block">
+                      <span className="text-sm font-bold text-[#23865A] block">
                         {formatCurrency(crew.pendingAmount)}
                       </span>
                     </div>
 
                     <button
                       onClick={() => handleOpenCrewPayout(crew)}
-                      className="px-3.5 py-2 bg-[#074139] hover:bg-[#0a5e52] text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                      className="px-3.5 py-2 bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                     >
                       <span>Record Disbursal</span>
                       <ArrowRight className="h-3 w-3" />
@@ -462,17 +462,17 @@ export default function SettlementsPage() {
 
       {/* Tab 2: Vendor Agency Retainers Disbursal Queue */}
       {activeTab === 'VENDOR_RETAINERS' && (
-        <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-[#CAEDE6]/60 flex items-center justify-between">
+        <div className="bg-white rounded-2xl border border-[#A3B197]/45 shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-[#A3B197]/35 flex items-center justify-between">
             <div>
-              <h3 className={`${microgrammaBold.className} text-xs font-bold text-slate-900`}>
+              <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#2A2720]`}>
                 Corporate Agency Retainers Disbursal Queue
               </h3>
-              <p className="text-[10px] text-slate-400 mt-0.5">
+              <p className="text-[10px] text-[#78857F] mt-0.5">
                 Record bank transfers for aggregated 15% agency fleet commissions. (Requires ADMIN_OBPARK).
               </p>
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-[#78857F]">
               Total: {formatCurrency(totalPendingVendorAmount)}
             </span>
           </div>
@@ -480,70 +480,70 @@ export default function SettlementsPage() {
           {pendingVendorsQuery.isLoading ? (
             <div className="p-8 space-y-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center justify-between p-4 border border-slate-100 rounded-lg animate-pulse">
+                <div key={i} className="flex items-center justify-between p-4 border border-[#A3B197]/30 rounded-lg animate-pulse">
                   <div className="space-y-2">
-                    <div className="h-4 w-40 bg-slate-100 rounded" />
-                    <div className="h-3 w-60 bg-slate-50 rounded" />
+                    <div className="h-4 w-40 bg-[#EAF2EF] rounded" />
+                    <div className="h-3 w-60 bg-[#EAF2EF]/70 rounded" />
                   </div>
-                  <div className="h-8 w-24 bg-slate-100 rounded" />
+                  <div className="h-8 w-24 bg-[#EAF2EF] rounded" />
                 </div>
               ))}
             </div>
           ) : pendingVendorsQuery.isError ? (
             <div className="p-12 text-center space-y-3">
-              <div className="h-10 w-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+              <div className="h-10 w-10 rounded-full bg-[#D94B45]/12 text-[#D94B45] flex items-center justify-center mx-auto">
                 <AlertCircle className="h-5 w-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-900">Failed to Load Vendor Retainers</p>
-                <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                <p className="text-xs font-bold text-[#2A2720]">Failed to Load Vendor Retainers</p>
+                <p className="text-[11px] text-[#78857F] max-w-sm mx-auto">
                   {pendingVendorsQuery.error.message || 'Vendor retainer endpoints require ADMIN_OBPARK authorization.'}
                 </p>
               </div>
               <button
                 onClick={() => pendingVendorsQuery.refetch()}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#EAF2EF] hover:bg-[#D0DDD4] text-xs font-semibold text-[#263431] transition-colors"
               >
                 Retry
               </button>
             </div>
           ) : pendingVendors.length === 0 ? (
             <div className="p-12 text-center space-y-3">
-              <div className="h-10 w-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+              <div className="h-10 w-10 rounded-full bg-[#23865A]/12 text-[#23865A] flex items-center justify-center mx-auto border border-[#23865A]/30">
                 <Building2 className="h-5 w-5" />
               </div>
               <div>
-                <p className={`${microgrammaBold.className} text-xs font-bold text-slate-800`}>
+                <p className={`${microgrammaBold.className} text-xs font-bold text-[#2A2720]`}>
                   All Agency Retainers Disbursed
                 </p>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-[#78857F] mt-1">
                   There are no pending balances awaiting payout to corporate agency partners.
                 </p>
               </div>
             </div>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-[#A3B197]/25">
               {pendingVendors.map((vendor) => (
                 <div
                   key={vendor.vendorProfileId}
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-slate-50/60 transition-colors"
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#EAF2EF]/45 transition-colors"
                 >
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900">
+                      <span className="text-xs font-bold text-[#2A2720]">
                         {vendor.agencyName}
                       </span>
                       {vendor.tradeName && vendor.tradeName !== vendor.agencyName && (
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-[#78857F]">
                           ({vendor.tradeName})
                         </span>
                       )}
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#D0DDD4]/70 text-[#2A2720] border border-[#A3B197]/60">
                         {vendor.pendingTripsCount} trip(s)
                       </span>
                     </div>
 
-                    <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    <div className="text-[11px] text-[#78857F] flex flex-wrap items-center gap-x-4 gap-y-1">
                       <span className="font-mono">GSTIN: {vendor.gstin || 'N/A'}</span>
                       {vendor.city && <span>Location: {vendor.city}{vendor.state ? `, ${vendor.state}` : ''}</span>}
                       {vendor.phoneNumber && <span>Phone: {vendor.phoneNumber}</span>}
@@ -553,17 +553,17 @@ export default function SettlementsPage() {
 
                   <div className="flex items-center gap-4 self-start sm:self-center">
                     <div className="text-right">
-                      <span className="text-[10px] text-slate-400 block font-medium uppercase">
+                      <span className="text-[10px] text-[#78857F] block font-medium uppercase">
                         Pending Retainer
                       </span>
-                      <span className="text-sm font-bold text-indigo-700 block">
+                      <span className="text-sm font-bold text-[#2A2720] block">
                         {formatCurrency(vendor.pendingAmount)}
                       </span>
                     </div>
 
                     <button
                       onClick={() => handleOpenVendorPayout(vendor)}
-                      className="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                      className="px-3.5 py-2 bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                     >
                       <span>Settle Retainer</span>
                       <ArrowRight className="h-3 w-3" />
@@ -578,21 +578,21 @@ export default function SettlementsPage() {
 
       {/* Tab 3: Global Settled Ledgers Table */}
       {activeTab === 'GLOBAL_LEDGER' && (
-        <div className="bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs overflow-hidden">
-          <div className="p-4 border-b border-[#CAEDE6]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-[#A3B197]/45 shadow-xs overflow-hidden">
+          <div className="p-4 border-b border-[#A3B197]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className={`${microgrammaBold.className} text-xs font-bold text-slate-900`}>
+              <h3 className={`${microgrammaBold.className} text-xs font-bold text-[#2A2720]`}>
                 Global Booking Commission Splits Ledger
               </h3>
-              <p className="text-[10px] text-slate-400 mt-0.5">
+              <p className="text-[10px] text-[#78857F] mt-0.5">
                 Real-time transaction splits (85/15 freelance or 70/15/15 tri-party) verified across the entire platform.
               </p>
             </div>
 
             {/* Ledger Filters */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs">
-                <span className="text-[10px] font-semibold text-slate-500">From:</span>
+              <div className="flex items-center gap-1.5 bg-[#EAF2EF]/70 border border-[#A3B197]/50 rounded-lg px-2 py-1 text-xs">
+                <span className="text-[10px] font-semibold text-[#78857F]">From:</span>
                 <input
                   type="date"
                   value={ledgerStartDate}
@@ -600,12 +600,12 @@ export default function SettlementsPage() {
                     setLedgerStartDate(e.target.value);
                     setLedgerPage(1);
                   }}
-                  className="bg-transparent text-[11px] text-slate-700 outline-none cursor-pointer"
+                  className="bg-transparent text-[11px] text-[#263431] outline-none cursor-pointer"
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs">
-                <span className="text-[10px] font-semibold text-slate-500">To:</span>
+              <div className="flex items-center gap-1.5 bg-[#EAF2EF]/70 border border-[#A3B197]/50 rounded-lg px-2 py-1 text-xs">
+                <span className="text-[10px] font-semibold text-[#78857F]">To:</span>
                 <input
                   type="date"
                   value={ledgerEndDate}
@@ -613,7 +613,7 @@ export default function SettlementsPage() {
                     setLedgerEndDate(e.target.value);
                     setLedgerPage(1);
                   }}
-                  className="bg-transparent text-[11px] text-slate-700 outline-none cursor-pointer"
+                  className="bg-transparent text-[11px] text-[#263431] outline-none cursor-pointer"
                 />
               </div>
 
@@ -623,7 +623,7 @@ export default function SettlementsPage() {
                   setLedgerStatus(e.target.value as '' | 'SETTLED' | 'PENDING');
                   setLedgerPage(1);
                 }}
-                className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px] font-medium text-slate-700 outline-none cursor-pointer"
+                className="bg-[#EAF2EF]/70 border border-[#A3B197]/50 rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#263431] outline-none cursor-pointer"
               >
                 <option value="">All Statuses</option>
                 <option value="SETTLED">SETTLED</option>
@@ -638,13 +638,13 @@ export default function SettlementsPage() {
                     setLedgerStatus('');
                     setLedgerPage(1);
                   }}
-                  className="text-[11px] text-slate-500 hover:text-slate-800 underline px-1"
+                  className="text-[11px] text-[#78857F] hover:text-[#2A2720] underline px-1"
                 >
                   Reset
                 </button>
               )}
 
-              <span className="text-[11px] text-slate-400 font-mono ml-1">
+              <span className="text-[11px] text-[#78857F] font-mono ml-1">
                 {totalLedgerRecords} record{totalLedgerRecords !== 1 ? 's' : ''}
               </span>
             </div>
@@ -653,37 +653,37 @@ export default function SettlementsPage() {
           {globalLedgerQuery.isLoading ? (
             <div className="p-8 space-y-3">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-10 bg-slate-50 animate-pulse rounded-lg" />
+                <div key={i} className="h-10 bg-[#EAF2EF] animate-pulse rounded-lg" />
               ))}
             </div>
           ) : globalLedgerQuery.isError ? (
             <div className="p-12 text-center space-y-3">
-              <div className="h-10 w-10 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+              <div className="h-10 w-10 rounded-full bg-[#D94B45]/12 text-[#D94B45] flex items-center justify-center mx-auto">
                 <AlertCircle className="h-5 w-5" />
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-bold text-slate-900">Failed to Load Global Ledgers</p>
-                <p className="text-[11px] text-slate-500 max-w-sm mx-auto">
+                <p className="text-xs font-bold text-[#2A2720]">Failed to Load Global Ledgers</p>
+                <p className="text-[11px] text-[#78857F] max-w-sm mx-auto">
                   {globalLedgerQuery.error.message || 'Unable to fetch global settlement ledger.'}
                 </p>
               </div>
               <button
                 onClick={() => globalLedgerQuery.refetch()}
-                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#EAF2EF] hover:bg-[#D0DDD4] text-xs font-semibold text-[#263431] transition-colors"
               >
                 Retry
               </button>
             </div>
           ) : globalLedger.length === 0 ? (
             <div className="p-12 text-center space-y-3">
-              <div className="h-10 w-10 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mx-auto border border-slate-200">
+              <div className="h-10 w-10 rounded-full bg-[#EAF2EF] text-[#2A2720] flex items-center justify-center mx-auto border border-[#A3B197]/50">
                 <ReceiptText className="h-5 w-5" />
               </div>
               <div>
-                <p className={`${microgrammaBold.className} text-xs font-bold text-slate-800`}>
+                <p className={`${microgrammaBold.className} text-xs font-bold text-[#2A2720]`}>
                   No Ledger Transactions Found
                 </p>
-                <p className="text-[11px] text-slate-400 mt-1">
+                <p className="text-[11px] text-[#78857F] mt-1">
                   Completed bookings will atomically record commission distributions in this ledger.
                 </p>
               </div>
@@ -692,7 +692,7 @@ export default function SettlementsPage() {
             <>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-100">
+                  <thead className="bg-[#EAF2EF] text-[#78857F] font-semibold uppercase text-[10px] border-b border-[#A3B197]/35">
                     <tr>
                       <th className="py-2.5 px-3">Booking Code</th>
                       <th className="py-2.5 px-3">Split Model</th>
@@ -704,47 +704,47 @@ export default function SettlementsPage() {
                       <th className="py-2.5 px-3 text-right">Date</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-[#A3B197]/25 text-[#263431]">
                     {globalLedger.map((tx) => (
-                      <tr key={tx.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="py-2.5 px-3 font-mono font-semibold text-slate-900">
+                      <tr key={tx.id} className="hover:bg-[#EAF2EF]/45 transition-colors">
+                        <td className="py-2.5 px-3 font-mono font-semibold text-[#2A2720]">
                           {tx.bookingCode || tx.bookingId.slice(0, 8)}
                         </td>
                         <td className="py-2.5 px-3">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                               tx.splitType === 'TRI_PARTY_70_15_15'
-                                ? 'bg-indigo-50 text-indigo-700 border border-indigo-100'
-                                : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                                ? 'bg-[#D0DDD4]/70 text-[#2A2720] border border-[#A3B197]'
+                                : 'bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30'
                             }`}
                           >
                             {tx.splitType === 'TRI_PARTY_70_15_15' ? '70/15/15 Tri-Party' : '85/15 Direct'}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-right font-medium text-slate-900">
+                        <td className="py-2.5 px-3 text-right font-medium text-[#2A2720]">
                           {formatCurrency(tx.tripAmount)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-medium text-emerald-700">
+                        <td className="py-2.5 px-3 text-right font-medium text-[#23865A]">
                           {formatCurrency(tx.crewShare)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-medium text-indigo-700">
+                        <td className="py-2.5 px-3 text-right font-medium text-[#263431]">
                           {tx.vendorShare ? formatCurrency(tx.vendorShare) : '—'}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-medium text-slate-700">
+                        <td className="py-2.5 px-3 text-right font-medium text-[#263431]">
                           {formatCurrency(tx.platformCommission)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                               tx.status === 'SETTLED'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-[#23865A]/12 text-[#23865A]'
+                                : 'bg-[#E99A35]/15 text-[#B57018]'
                             }`}
                           >
                             {tx.status}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-right text-slate-500 text-[11px]">
+                        <td className="py-2.5 px-3 text-right text-[#78857F] text-[11px]">
                           {formatDateTime(tx.createdAt)}
                         </td>
                       </tr>
@@ -754,7 +754,7 @@ export default function SettlementsPage() {
               </div>
 
               {/* Pagination Controls */}
-              <div className="p-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
+              <div className="p-3 border-t border-[#A3B197]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-[#78857F]">
                 <span>
                   Showing {totalLedgerRecords > 0 ? (ledgerPage - 1) * ledgerLimit + 1 : 0} to{' '}
                   {Math.min(ledgerPage * ledgerLimit, totalLedgerRecords)} of {totalLedgerRecords} transactions
@@ -764,20 +764,20 @@ export default function SettlementsPage() {
                   <button
                     onClick={() => setLedgerPage((p) => Math.max(1, p - 1))}
                     disabled={ledgerPage <= 1}
-                    className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white hover:bg-[#EAF2EF] text-[#263431] disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Previous page"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
 
-                  <span className="font-medium text-slate-700">
+                  <span className="font-medium text-[#263431]">
                     Page {ledgerPage} of {totalLedgerPages}
                   </span>
 
                   <button
                     onClick={() => setLedgerPage((p) => Math.min(totalLedgerPages, p + 1))}
                     disabled={ledgerPage >= totalLedgerPages}
-                    className="p-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white hover:bg-[#EAF2EF] text-[#263431] disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Next page"
                   >
                     <ChevronRight className="h-4 w-4" />

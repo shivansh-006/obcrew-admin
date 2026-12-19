@@ -19,7 +19,7 @@ const TABS: {
 
 export default function CrewVerificationPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-xs text-slate-500">Loading crew operations…</div>}>
+    <Suspense fallback={<div className="p-6 text-xs text-[#78857F]">Loading crew operations…</div>}>
       <CrewManagementContent />
     </Suspense>
   );
@@ -73,12 +73,12 @@ function CrewManagementContent() {
   return (
     <div className="space-y-6">
       {/* Page Title & Tab Navigation */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#A3B197]/40 pb-4">
         <div>
-          <h1 className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}>
+          <h1 className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720] tracking-wide`}>
             Crew Management &amp; Verification
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#78857F] mt-1">
             Verify pending crew onboarding and manage active drivers and roadside mechanics.
           </p>
         </div>
@@ -86,7 +86,7 @@ function CrewManagementContent() {
         <div
           role="tablist"
           aria-label="Crew management views"
-          className="inline-flex items-center gap-1 p-1 bg-white border border-slate-200 rounded-xl shadow-sm self-start lg:self-auto"
+          className="inline-flex items-center gap-1 p-1 bg-white border border-[#A3B197]/50 rounded-xl shadow-sm self-start lg:self-auto"
         >
           {TABS.map((tab, index) => {
             const Icon = tab.icon;
@@ -104,11 +104,11 @@ function CrewManagementContent() {
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
                   isSelected
-                    ? 'bg-[#074139] text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                    ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
+                    : 'text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
                 }`}
               >
-                <Icon className={`h-3.5 w-3.5 ${isSelected ? 'text-[#95D0CC]' : 'text-slate-400'}`} />
+                <Icon className={`h-3.5 w-3.5 ${isSelected ? 'text-[#D5E24A]' : 'text-[#839D92]'}`} />
                 <span>{tab.label}</span>
               </button>
             );

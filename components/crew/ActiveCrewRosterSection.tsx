@@ -142,10 +142,10 @@ export function ActiveCrewRosterSection({
       {/* Section Heading */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className={`${microgrammaBold.className} text-base font-bold text-slate-900 tracking-wide`}>
+          <h2 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720] tracking-wide`}>
             Active Crew Roster
           </h2>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#78857F] mt-1">
             Search verified drivers and mechanics, monitor duty status, and manage account access.
           </p>
         </div>
@@ -154,7 +154,7 @@ export function ActiveCrewRosterSection({
           type="button"
           disabled={authUnavailable || rosterQuery.isFetching}
           onClick={() => void rosterQuery.refetch()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40 transition-colors self-start sm:self-auto"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] transition-colors self-start sm:self-auto"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${rosterQuery.isFetching ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -165,7 +165,7 @@ export function ActiveCrewRosterSection({
       {authUnavailable && (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          className="flex items-start gap-3 rounded-xl border border-[#E99A35]/35 bg-[#E99A35]/12 p-4 text-sm text-[#B57018]"
         >
           <AlertTriangle size={17} className="mt-0.5 shrink-0" />
           <div>
@@ -181,7 +181,7 @@ export function ActiveCrewRosterSection({
       {!authUnavailable && rosterQuery.isError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800"
+          className="flex items-center justify-between gap-3 rounded-xl border border-[#D94B45]/30 bg-[#D94B45]/10 p-3.5 text-xs text-[#C03D37]"
         >
           <span>
             {rosterQuery.error.message === 'AUTHENTICATION'
@@ -191,7 +191,7 @@ export function ActiveCrewRosterSection({
           <button
             type="button"
             onClick={() => void rosterQuery.refetch()}
-            className="flex shrink-0 items-center gap-1 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 rounded px-1"
+            className="flex shrink-0 items-center gap-1 font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D94B45]/40 rounded px-1"
           >
             <RefreshCw size={13} />
             Retry
@@ -200,10 +200,10 @@ export function ActiveCrewRosterSection({
       )}
 
       {/* Search & Filter Toolbar */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm p-4 space-y-4">
+      <div className="bg-white rounded-xl border border-[#A3B197]/45 shadow-sm p-4 space-y-4">
         <div className="flex flex-col md:flex-row md:items-center gap-3">
           <div className="relative flex-1">
-            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#78857F] pointer-events-none" />
             <input
               type="text"
               value={state.search}
@@ -216,14 +216,14 @@ export function ActiveCrewRosterSection({
               }
               aria-label="Search active crew by name, phone number, or crew ID"
               placeholder="Search by crew name, phone number, or crew ID…"
-              className="w-full pl-9 pr-9 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#074139] focus:bg-white focus:ring-2 focus:ring-[#074139]/15 transition-all"
+              className="w-full pl-9 pr-9 py-2 text-xs bg-[#EAF2EF]/70 border border-[#A3B197]/60 text-[#263431] placeholder:text-[#78857F] rounded-lg outline-none focus:border-[#2A2720] focus:bg-white focus:ring-2 focus:ring-[#D5E24A]/40 transition-all"
             />
             {state.search.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearSearch}
                 aria-label="Clear search query"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40 transition-colors"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] transition-colors"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -234,7 +234,7 @@ export function ActiveCrewRosterSection({
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40 transition-colors self-start md:self-auto"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#A3B197]/50 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] transition-colors self-start md:self-auto"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>Reset Filters</span>
@@ -242,7 +242,7 @@ export function ActiveCrewRosterSection({
           )}
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#A3B197]/30">
           <FilterSelect
             id="roster-service-filter"
             label="Service Type"
@@ -274,12 +274,12 @@ export function ActiveCrewRosterSection({
       </div>
 
       {/* Roster Table Container */}
-      <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-2">
-          <span className="text-xs font-bold text-slate-700">
+      <div className="bg-white rounded-xl border border-[#A3B197]/45 shadow-sm overflow-hidden">
+        <div className="p-4 border-b border-[#A3B197]/30 flex items-center justify-between gap-2">
+          <span className="text-xs font-bold text-[#2A2720]">
             Verified Crew Directory ({total})
           </span>
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-[#78857F]">
             {rosterQuery.isFetching && !rosterQuery.isLoading
               ? 'Updating…'
               : `Page ${currentPage} of ${totalPages}`}
@@ -289,7 +289,7 @@ export function ActiveCrewRosterSection({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-[#A3B197]/35 bg-[#EAF2EF] text-[10px] font-bold uppercase tracking-wider text-[#78857F]">
                 <th className="py-3 px-4 whitespace-nowrap">Crew ID</th>
                 <th className="py-3 px-4 whitespace-nowrap">Crew Member</th>
                 <th className="py-3 px-4 whitespace-nowrap">Phone Number</th>
@@ -301,7 +301,7 @@ export function ActiveCrewRosterSection({
               </tr>
             </thead>
             <tbody
-              className={`divide-y divide-slate-100 transition-opacity ${
+              className={`divide-y divide-[#A3B197]/25 transition-opacity ${
                 rosterQuery.isFetching && !rosterQuery.isLoading ? 'opacity-70' : 'opacity-100'
               }`}
             >
@@ -310,7 +310,7 @@ export function ActiveCrewRosterSection({
                   <tr key={idx} className="animate-pulse">
                     {Array.from({ length: 8 }).map((__, colIdx) => (
                       <td key={colIdx} className="py-4 px-4">
-                        <div className="h-3.5 bg-slate-100 rounded w-20" />
+                        <div className="h-3.5 bg-[#EAF2EF] rounded w-20" />
                       </td>
                     ))}
                   </tr>
@@ -319,17 +319,17 @@ export function ActiveCrewRosterSection({
                 <tr>
                   <td colSpan={8} className="py-12 px-4 text-center">
                     <div className="mx-auto max-w-sm flex flex-col items-center gap-2">
-                      <div className="h-10 w-10 rounded-full bg-teal-50 text-[#074139] flex items-center justify-center">
+                      <div className="h-10 w-10 rounded-full bg-[#EAF2EF] text-[#2A2720] flex items-center justify-center">
                         <Users className="h-5 w-5" />
                       </div>
-                      <p className="text-sm font-semibold text-slate-800">
+                      <p className="text-sm font-semibold text-[#2A2720]">
                         {authUnavailable
                           ? 'Authentication required'
                           : hasActiveFilters
                             ? 'No matching search results'
                             : 'No active crew members yet'}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#78857F]">
                         {authUnavailable
                           ? 'Sign in with a verified admin account to view active crew.'
                           : hasActiveFilters
@@ -340,7 +340,7 @@ export function ActiveCrewRosterSection({
                         <button
                           type="button"
                           onClick={handleReset}
-                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40"
+                          className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#A3B197]/50 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A]"
                         >
                           <RotateCcw className="h-3.5 w-3.5" />
                           <span>Reset Filters</span>
@@ -359,7 +359,7 @@ export function ActiveCrewRosterSection({
         </div>
 
         {/* Pagination Container */}
-        <div className="px-4 py-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="px-4 py-3 border-t border-[#A3B197]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#78857F]">
           <span>
             Page {currentPage} of {totalPages} · {total} total
           </span>
@@ -370,7 +370,7 @@ export function ActiveCrewRosterSection({
               onClick={() =>
                 onStateChange((prev) => ({ ...prev, page: Math.max(1, prev.page - 1) }))
               }
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40 transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#A3B197]/50 font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] transition-colors"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Previous</span>
@@ -384,7 +384,7 @@ export function ActiveCrewRosterSection({
                   page: Math.min(totalPages, prev.page + 1),
                 }))
               }
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40 transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#A3B197]/50 font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] transition-colors"
             >
               <span>Next</span>
               <ChevronRight className="h-3.5 w-3.5" />
@@ -409,12 +409,12 @@ function CrewRosterRow({
   onViewProfile?: (crewId: string) => void;
 }) {
   const dutyBadge = crew.isBusy
-    ? { label: 'ON JOB', cls: 'bg-cyan-50 text-cyan-800 border-cyan-200' }
+    ? { label: 'ON JOB', cls: 'bg-[#101817] text-[#D5E24A] border-[#101817]' }
     : crew.isOnline === true
-      ? { label: 'ONLINE', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
+      ? { label: 'ONLINE', cls: 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30' }
       : crew.isOnline === false
-        ? { label: 'OFFLINE', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
-        : { label: '—', cls: 'bg-slate-50 text-slate-400 border-slate-200' };
+        ? { label: 'OFFLINE', cls: 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50' }
+        : { label: '—', cls: 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/40' };
 
   const isAccountActive = crew.user.isActive !== false;
   const onboardingLabel =
@@ -423,25 +423,25 @@ function CrewRosterRow({
       : crew.onboardingType || '—';
 
   return (
-    <tr className="hover:bg-slate-50/60 transition-colors text-xs">
-      <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap" title={crew.id}>
+    <tr className="hover:bg-[#EAF2EF]/45 transition-colors text-xs">
+      <td className="py-3.5 px-4 font-mono text-[11px] text-[#78857F] whitespace-nowrap" title={crew.id}>
         {crew.id.slice(0, 8)}…
       </td>
       <td className="py-3.5 px-4 min-w-[160px]">
-        <div className="font-semibold text-slate-900">{crew.fullName || 'Unnamed Crew'}</div>
+        <div className="font-semibold text-[#2A2720]">{crew.fullName || 'Unnamed Crew'}</div>
         {crew.user.email && (
-          <div className="text-[11px] text-slate-400 truncate max-w-[200px]">{crew.user.email}</div>
+          <div className="text-[11px] text-[#78857F] truncate max-w-[200px]">{crew.user.email}</div>
         )}
       </td>
-      <td className="py-3.5 px-4 text-slate-600 whitespace-nowrap">
+      <td className="py-3.5 px-4 text-[#263431] whitespace-nowrap">
         {crew.user.phoneNumber || '—'}
       </td>
       <td className="py-3.5 px-4 whitespace-nowrap">
         <span
           className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
             crew.serviceType === 'DRIVER'
-              ? 'bg-cyan-50 text-cyan-800 border-cyan-200'
-              : 'bg-amber-50 text-amber-800 border-amber-200'
+              ? 'bg-[#D5E24A]/35 text-[#2A2720] border-[#D5E24A]'
+              : 'bg-[#E99A35]/15 text-[#B57018] border-[#E99A35]/35'
           }`}
         >
           {crew.serviceType}
@@ -455,25 +455,25 @@ function CrewRosterRow({
       <td className="py-3.5 px-4 whitespace-nowrap">
         {crew.onboardingType ? (
           <div>
-            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
+            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[#EAF2EF] text-[#263431]">
               {onboardingLabel}
             </span>
             {crew.vendorProfile?.companyName && (
-              <p className="text-[10px] text-slate-400 mt-0.5 truncate max-w-[160px]">
+              <p className="text-[10px] text-[#78857F] mt-0.5 truncate max-w-[160px]">
                 {crew.vendorProfile.companyName}
               </p>
             )}
           </div>
         ) : (
-          <span className="text-slate-400">—</span>
+          <span className="text-[#78857F]">—</span>
         )}
       </td>
       <td className="py-3.5 px-4 whitespace-nowrap">
         <span
           className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase border ${
             isAccountActive
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-              : 'bg-rose-50 text-rose-700 border-rose-200'
+              ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
+              : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
           }`}
         >
           {isAccountActive ? 'ACTIVE' : 'SUSPENDED'}
@@ -484,9 +484,9 @@ function CrewRosterRow({
           type="button"
           onClick={() => onViewProfile?.(crew.id)}
           aria-label={`View profile for ${crew.fullName || crew.id}`}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 hover:border-[#074139]/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40 transition-colors"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#A3B197]/50 text-[11px] font-semibold text-[#263431] hover:bg-[#EAF2EF] hover:border-[#2A2720] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] transition-colors"
         >
-          <Eye className="h-3.5 w-3.5 text-slate-500" />
+          <Eye className="h-3.5 w-3.5 text-[#78857F]" />
           <span>View Profile</span>
         </button>
       </td>
@@ -511,7 +511,7 @@ function FilterSelect<T extends string>({
     <div className="flex flex-col gap-1">
       <label
         htmlFor={id}
-        className="text-[10px] font-bold uppercase tracking-wider text-slate-400"
+        className="text-[10px] font-bold uppercase tracking-wider text-[#78857F]"
       >
         {label}
       </label>
@@ -519,7 +519,7 @@ function FilterSelect<T extends string>({
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value as T)}
-        className="w-full px-3 py-2 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#074139] focus:bg-white focus:ring-2 focus:ring-[#074139]/15 transition-all"
+        className="w-full px-3 py-2 text-xs font-medium text-[#263431] bg-[#EAF2EF]/70 border border-[#A3B197]/60 rounded-lg outline-none focus:border-[#2A2720] focus:bg-white focus:ring-2 focus:ring-[#D5E24A]/40 transition-all"
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>

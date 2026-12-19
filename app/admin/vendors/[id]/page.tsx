@@ -303,30 +303,30 @@ export default function VendorAgencyDetailsPage() {
         <div>
           <Link
             href="/admin/vendors"
-            className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#074139] transition-colors"
+            className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#78857F] hover:text-[#2A2720] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Vendor agencies directory
           </Link>
           <div className="flex items-center gap-3">
-            <h1 className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}>
+            <h1 className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720] tracking-wide`}>
               {agencyLoading ? 'Loading profile…' : agency?.agencyName || 'Agency profile'}
             </h1>
             {agency && (
               <span
                 className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
                   agency.status === 'APPROVED'
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    ? 'bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30'
                     : agency.status === 'REJECTED' || agency.status === 'SUSPENDED'
-                    ? 'bg-red-50 text-red-700 border border-red-200'
-                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                    ? 'bg-[#D94B45]/12 text-[#D94B45] border border-[#D94B45]/30'
+                    : 'bg-[#E99A35]/15 text-[#B57018] border border-[#E99A35]/35'
                 }`}
               >
                 {agency.status.replace(/_/g, ' ')}
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#78857F] mt-1">
             Authoritative verification record (GET /admin/vendors/:id/details).
           </p>
         </div>
@@ -336,7 +336,7 @@ export default function VendorAgencyDetailsPage() {
             type="button"
             onClick={() => agencyQuery.refetch()}
             disabled={agencyLoading}
-            className="px-3.5 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            className="px-3.5 py-2 rounded-lg bg-white border border-[#A3B197]/50 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] flex items-center gap-1.5 transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${agencyLoading ? 'animate-spin' : ''}`} />
             Refresh
@@ -345,7 +345,7 @@ export default function VendorAgencyDetailsPage() {
             type="button"
             onClick={() => setIsInviteOpen(true)}
             disabled={!agency}
-            className="px-3.5 py-2 rounded-lg bg-[#074139] hover:bg-[#0a5e52] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50"
+            className="px-3.5 py-2 rounded-lg bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50"
           >
             <UserPlus className="h-3.5 w-3.5" />
             Invite Driver
@@ -355,11 +355,11 @@ export default function VendorAgencyDetailsPage() {
 
       {/* Role Permission Alert */}
       {!isAuthorizedForVerification && (
-        <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
-          <Lock className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="p-3.5 rounded-xl bg-[#E99A35]/12 border border-[#E99A35]/35 text-[#B57018] text-xs flex items-start gap-2.5">
+          <Lock className="h-4 w-4 text-[#B57018] shrink-0 mt-0.5" />
           <div>
             <p className="font-bold">Restricted Verification Actions</p>
-            <p className="text-[11px] text-amber-700 mt-0.5">
+            <p className="text-[11px] text-[#B57018] mt-0.5">
               Agency verification (PATCH /admin/vendors/:id/verify) requires ADMIN_OBPARK or SUPER_ADMIN_OBPARK permissions. Your account is currently in read-only inspection mode.
             </p>
           </div>
@@ -368,7 +368,7 @@ export default function VendorAgencyDetailsPage() {
 
       {/* Notices & Errors */}
       {agencyError && (
-        <div className="flex items-start justify-between gap-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
+        <div className="flex items-start justify-between gap-4 rounded-xl border border-[#D94B45]/30 bg-[#D94B45]/10 px-4 py-3 text-[#C03D37]">
           <div className="flex items-start gap-2 text-xs">
             <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
             <div>
@@ -387,15 +387,15 @@ export default function VendorAgencyDetailsPage() {
       )}
 
       {actionError && (
-        <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700">
+        <div className="flex items-start gap-2 rounded-xl border border-[#D94B45]/30 bg-[#D94B45]/10 px-4 py-3 text-xs text-[#C03D37]">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
           <p>{actionError}</p>
         </div>
       )}
 
       {notice && (
-        <div role="status" className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800">
-          <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+        <div role="status" className="flex items-start gap-2 rounded-xl border border-[#23865A]/30 bg-[#23865A]/10 px-4 py-3 text-xs font-medium text-[#23865A]">
+          <CheckCircle2 className="h-4 w-4 text-[#23865A] shrink-0 mt-0.5" />
           <p>{notice}</p>
         </div>
       )}
@@ -405,34 +405,34 @@ export default function VendorAgencyDetailsPage() {
         <>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Primary Details Card */}
-            <div className="lg:col-span-2 p-6 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900`}>
+            <div className="lg:col-span-2 p-6 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm space-y-5">
+              <div className="flex items-center justify-between border-b border-[#A3B197]/30 pb-3">
+                <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720]`}>
                   Corporate Agency Registration
                 </h3>
-                <span className="text-xs text-slate-400 font-mono">ID: {agency.id}</span>
+                <span className="text-xs text-[#78857F] font-mono">ID: {agency.id}</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-semibold">Contact Person</span>
-                  <p className="font-semibold text-slate-800 text-sm mt-0.5">{agency.contactPerson}</p>
-                  <p className="text-slate-500 mt-1 flex items-center gap-1.5">
-                    <Phone className="h-3 w-3 text-slate-400" />
+                  <span className="text-[#78857F] block text-[10px] uppercase font-semibold">Contact Person</span>
+                  <p className="font-semibold text-[#2A2720] text-sm mt-0.5">{agency.contactPerson}</p>
+                  <p className="text-[#78857F] mt-1 flex items-center gap-1.5">
+                    <Phone className="h-3 w-3 text-[#78857F]" />
                     {agency.phone}
                   </p>
-                  <p className="text-slate-500 mt-0.5">{agency.email}</p>
+                  <p className="text-[#78857F] mt-0.5">{agency.email}</p>
                 </div>
 
                 <div>
-                  <span className="text-slate-400 block text-[10px] uppercase font-semibold">Tax Registration</span>
+                  <span className="text-[#78857F] block text-[10px] uppercase font-semibold">Tax Registration</span>
                   <div className="mt-1 space-y-1">
-                    <p className="font-mono text-slate-800">
-                      <span className="text-slate-400 text-[10px] uppercase mr-2">GSTIN:</span>
+                    <p className="font-mono text-[#263431]">
+                      <span className="text-[#78857F] text-[10px] uppercase mr-2">GSTIN:</span>
                       {agency.gstin}
                     </p>
-                    <p className="font-mono text-slate-800">
-                      <span className="text-slate-400 text-[10px] uppercase mr-2">PAN:</span>
+                    <p className="font-mono text-[#263431]">
+                      <span className="text-[#78857F] text-[10px] uppercase mr-2">PAN:</span>
                       {agency.panNumber}
                     </p>
                   </div>
@@ -440,33 +440,33 @@ export default function VendorAgencyDetailsPage() {
               </div>
 
               {/* Masked Settlement Bank Info */}
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-100 space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
-                  <Landmark className="h-4 w-4 text-[#074139]" />
+              <div className="p-4 bg-[#EAF2EF]/70 rounded-xl border border-[#A3B197]/35 space-y-2">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#2A2720]">
+                  <Landmark className="h-4 w-4 text-[#23865A]" />
                   <span>Settlement Bank Details (Masked)</span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs pt-1">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase">Bank</span>
-                    <span className="font-semibold text-slate-800">{agency.bankName}</span>
+                    <span className="text-[#78857F] block text-[10px] uppercase">Bank</span>
+                    <span className="font-semibold text-[#263431]">{agency.bankName}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase">Account</span>
-                    <span className="font-mono text-slate-800">{agency.accountNumberMasked}</span>
+                    <span className="text-[#78857F] block text-[10px] uppercase">Account</span>
+                    <span className="font-mono text-[#263431]">{agency.accountNumberMasked}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase">IFSC</span>
-                    <span className="font-mono text-slate-800">{agency.ifsc}</span>
+                    <span className="text-[#78857F] block text-[10px] uppercase">IFSC</span>
+                    <span className="font-mono text-[#263431]">{agency.ifsc}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase">UPI ID</span>
-                    <span className="font-mono text-slate-800">{agency.payoutUpiId || '—'}</span>
+                    <span className="text-[#78857F] block text-[10px] uppercase">UPI ID</span>
+                    <span className="font-mono text-[#263431]">{agency.payoutUpiId || '—'}</span>
                   </div>
                 </div>
               </div>
 
               {agency.rejectionReason && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-800">
+                <div className="p-3 bg-[#D94B45]/10 border border-[#D94B45]/30 rounded-lg text-xs text-[#C03D37]">
                   <p className="font-bold">Prior Rejection Finding:</p>
                   <p className="mt-0.5 italic">"{agency.rejectionReason}"</p>
                 </div>
@@ -474,43 +474,43 @@ export default function VendorAgencyDetailsPage() {
             </div>
 
             {/* Verification Adjudication Box */}
-            <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4">
+            <div className="p-6 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm flex flex-col justify-between space-y-4">
               <div>
-                <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900`}>
+                <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720]`}>
                   Adjudication Desk
                 </h3>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-[#78857F] mt-1">
                   Authorize or suspend agency operational status under platform review policies.
                 </p>
 
-                <div className="mt-4 p-3 bg-slate-50 rounded-lg text-xs space-y-1.5">
+                <div className="mt-4 p-3 bg-[#EAF2EF]/70 rounded-lg text-xs space-y-1.5 border border-[#A3B197]/30">
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Current Status:</span>
-                    <span className="font-bold text-slate-800">{agency.status}</span>
+                    <span className="text-[#78857F]">Current Status:</span>
+                    <span className="font-bold text-[#2A2720]">{agency.status}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-400">Commission Cut:</span>
-                    <span className="font-bold text-emerald-700">
+                    <span className="text-[#78857F]">Commission Cut:</span>
+                    <span className="font-bold text-[#23865A]">
                       {agency.commissionRate * 100}%
                     </span>
                   </div>
                   {agency.reviewedBy && (
                     <div className="flex justify-between">
-                      <span className="text-slate-400">Reviewed By:</span>
-                      <span className="font-mono text-slate-600">{agency.reviewedBy.email}</span>
+                      <span className="text-[#78857F]">Reviewed By:</span>
+                      <span className="font-mono text-[#263431]">{agency.reviewedBy.email}</span>
                     </div>
                   )}
                 </div>
               </div>
 
-              <div className="space-y-2 pt-2 border-t border-slate-100">
-                <span className="text-[10px] font-bold uppercase text-slate-400 block">Actions</span>
+              <div className="space-y-2 pt-2 border-t border-[#A3B197]/30">
+                <span className="text-[10px] font-bold uppercase text-[#78857F] block">Actions</span>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     disabled={!isAuthorizedForVerification || statusMutation.isPending || agency.status === 'APPROVED'}
                     onClick={() => handleStatusChange('APPROVED')}
-                    className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors disabled:opacity-40"
+                    className="w-full py-2 px-3 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold transition-colors disabled:opacity-40"
                   >
                     Approve
                   </button>
@@ -518,7 +518,7 @@ export default function VendorAgencyDetailsPage() {
                     type="button"
                     disabled={!isAuthorizedForVerification || statusMutation.isPending || agency.status === 'REJECTED'}
                     onClick={() => handleStatusChange('REJECTED')}
-                    className="w-full py-2 px-3 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors disabled:opacity-40"
+                    className="w-full py-2 px-3 rounded-lg bg-[#D94B45] hover:bg-[#C03D37] text-white text-xs font-bold transition-colors disabled:opacity-40"
                   >
                     Reject
                   </button>
@@ -527,7 +527,7 @@ export default function VendorAgencyDetailsPage() {
                   type="button"
                   disabled={!isAuthorizedForVerification || statusMutation.isPending || agency.status === 'SUSPENDED'}
                   onClick={() => handleStatusChange('SUSPENDED')}
-                  className="w-full py-2 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors disabled:opacity-40"
+                  className="w-full py-2 px-3 rounded-lg bg-[#EAF2EF] hover:bg-[#D0DDD4] text-[#263431] text-xs font-semibold transition-colors disabled:opacity-40"
                 >
                   Suspend Agency
                 </button>
@@ -536,21 +536,21 @@ export default function VendorAgencyDetailsPage() {
           </div>
 
           {/* KYC Documents Section */}
-          <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+          <div className="p-6 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <FileCheck2 className="h-4 w-4 text-[#074139]" />
-                <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900`}>
+                <FileCheck2 className="h-4 w-4 text-[#23865A]" />
+                <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720]`}>
                   Uploaded KYC Documents ({agency.documents.length})
                 </h3>
               </div>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-[#78857F]">
                 Authoritative verification endpoint: PATCH /admin/vendors/:id/documents/:docId/verify
               </span>
             </div>
 
             {agency.documents.length === 0 ? (
-              <p className="text-xs text-slate-400 italic">No KYC documents uploaded yet.</p>
+              <p className="text-xs text-[#78857F] italic">No KYC documents uploaded yet.</p>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {agency.documents.map((doc) => {
@@ -559,32 +559,32 @@ export default function VendorAgencyDetailsPage() {
                   return (
                     <div
                       key={doc.id}
-                      className="p-4 rounded-xl border border-slate-200 bg-slate-50 text-xs flex flex-col justify-between space-y-3"
+                      className="p-4 rounded-xl border border-[#A3B197]/45 bg-[#EAF2EF]/50 text-xs flex flex-col justify-between space-y-3"
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-start justify-between gap-2">
-                          <span className="font-bold text-slate-800 uppercase text-[11px] tracking-wide">
+                          <span className="font-bold text-[#2A2720] uppercase text-[11px] tracking-wide">
                             {doc.docType.replace(/_/g, ' ')}
                           </span>
                           <span
                             className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                               isAccepted
-                                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                ? 'bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30'
                                 : isRejected
-                                ? 'bg-red-100 text-red-800 border border-red-200'
-                                : 'bg-amber-100 text-amber-800 border border-amber-200'
+                                ? 'bg-[#D94B45]/12 text-[#D94B45] border border-[#D94B45]/30'
+                                : 'bg-[#E99A35]/15 text-[#B57018] border border-[#E99A35]/35'
                             }`}
                           >
                             {doc.status}
                           </span>
                         </div>
                         {doc.rejectionReason && (
-                          <p className="text-[10px] text-red-600 bg-red-50 p-1.5 rounded border border-red-100 italic">
+                          <p className="text-[10px] text-[#C03D37] bg-[#D94B45]/10 p-1.5 rounded border border-[#D94B45]/30 italic">
                             Reason: {doc.rejectionReason}
                           </p>
                         )}
                         {doc.updatedAt && (
-                          <span className="text-[10px] text-slate-400 block">
+                          <span className="text-[10px] text-[#78857F] block">
                             Updated: {new Date(doc.updatedAt).toLocaleDateString()}
                           </span>
                         )}
@@ -594,21 +594,21 @@ export default function VendorAgencyDetailsPage() {
                         type="button"
                         disabled={previewLoadingId === doc.id}
                         onClick={() => handlePreviewDocument(doc)}
-                        className="w-full py-1.5 px-2.5 rounded border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
+                        className="w-full py-1.5 px-2.5 rounded border border-[#A3B197]/50 bg-white hover:bg-[#EAF2EF] text-[#263431] text-[11px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         {previewLoadingId === doc.id ? 'Loading Preview…' : 'Preview Document'}
                       </button>
 
                       {isAuthorizedForVerification && (
-                        <div className="flex items-center gap-2 pt-2 border-t border-slate-200/60">
+                        <div className="flex items-center gap-2 pt-2 border-t border-[#A3B197]/30">
                           <button
                             type="button"
                             disabled={docMutation.isPending || isAccepted}
                             onClick={() =>
                               docMutation.mutate({ docId: doc.id, status: 'ACCEPTED' })
                             }
-                            className="flex-1 py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-bold transition-colors disabled:opacity-40"
+                            className="flex-1 py-1.5 px-2 bg-[#23865A] hover:bg-[#1C6D49] text-white rounded text-[11px] font-bold transition-colors disabled:opacity-40"
                           >
                             Accept Doc
                           </button>
@@ -627,7 +627,7 @@ export default function VendorAgencyDetailsPage() {
                                 });
                               }
                             }}
-                            className="flex-1 py-1.5 px-2 bg-red-600 hover:bg-red-700 text-white rounded text-[11px] font-bold transition-colors disabled:opacity-40"
+                            className="flex-1 py-1.5 px-2 bg-[#D94B45] hover:bg-[#C03D37] text-white rounded text-[11px] font-bold transition-colors disabled:opacity-40"
                           >
                             Reject Doc
                           </button>
@@ -641,27 +641,27 @@ export default function VendorAgencyDetailsPage() {
           </div>
 
           {/* Admin Fleet Workforce Table (via GET /admin/vendors/:id/details) */}
-          <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+          <div className="p-6 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-[#074139]" />
-                <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900`}>
+                <Users className="h-4 w-4 text-[#23865A]" />
+                <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720]`}>
                   Fleet Workforce Roster ({fleetMembers.length} Partners / {activeMembers.length} Active)
                 </h3>
               </div>
-              <span className="text-[11px] text-slate-400">
+              <span className="text-[11px] text-[#78857F]">
                 Authoritative backend member roster
               </span>
             </div>
 
             {fleetMembers.length === 0 ? (
-              <div className="py-8 text-center text-xs text-slate-400">
+              <div className="py-8 text-center text-xs text-[#78857F]">
                 No drivers or mechanics are currently linked to this agency fleet.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-100">
+                  <thead className="bg-[#EAF2EF] text-[#78857F] font-semibold uppercase text-[10px] border-b border-[#A3B197]/35">
                     <tr>
                       <th className="py-2.5 px-3">Partner Name</th>
                       <th className="py-2.5 px-3">Service Role</th>
@@ -670,10 +670,10 @@ export default function VendorAgencyDetailsPage() {
                       <th className="py-2.5 px-3">Active State</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-[#A3B197]/25 text-[#263431]">
                     {fleetMembers.map((member) => (
-                      <tr key={member.id} className="hover:bg-slate-50/60 transition-colors">
-                        <td className="py-2.5 px-3 font-semibold text-slate-900">
+                      <tr key={member.id} className="hover:bg-[#EAF2EF]/45 transition-colors">
+                        <td className="py-2.5 px-3 font-semibold text-[#2A2720]">
                           {member.crewProfile?.fullName || 'Partner Profile'}
                         </td>
                         <td className="py-2.5 px-3 uppercase text-[11px]">
@@ -683,8 +683,8 @@ export default function VendorAgencyDetailsPage() {
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                               member.crewProfile?.kycStatus === 'APPROVED'
-                                ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-                                : 'bg-amber-50 text-amber-700 border border-amber-100'
+                                ? 'bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30'
+                                : 'bg-[#E99A35]/15 text-[#B57018] border border-[#E99A35]/35'
                             }`}
                           >
                             {member.crewProfile?.kycStatus || 'PENDING'}
@@ -692,22 +692,22 @@ export default function VendorAgencyDetailsPage() {
                         </td>
                         <td className="py-2.5 px-3">
                           {member.inviteStatus === 'ACCEPTED' ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-600" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30">
+                              <CheckCircle2 className="h-3 w-3 text-[#23865A]" />
                               Joined Member
                             </span>
                           ) : member.inviteStatus === 'PENDING' ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#E99A35]/15 text-[#B57018] border border-[#E99A35]/35">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#E99A35] animate-pulse" />
                               Consent Pending
                             </span>
                           ) : member.inviteStatus === 'DECLINED' ? (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                              <XCircle className="h-3 w-3 text-slate-400" />
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-bold bg-[#EAF2EF] text-[#78857F] border border-[#A3B197]/50">
+                              <XCircle className="h-3 w-3 text-[#78857F]" />
                               Declined by Driver
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-600">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#EAF2EF] text-[#78857F]">
                               {member.inviteStatus}
                             </span>
                           )}
@@ -715,12 +715,12 @@ export default function VendorAgencyDetailsPage() {
                         <td className="py-2.5 px-3">
                           <span
                             className={`inline-flex items-center gap-1 font-bold ${
-                              member.isActive ? 'text-emerald-700' : 'text-slate-400'
+                              member.isActive ? 'text-[#23865A]' : 'text-[#78857F]'
                             }`}
                           >
                             <span
                               className={`h-1.5 w-1.5 rounded-full ${
-                                member.isActive ? 'bg-emerald-500' : 'bg-slate-300'
+                                member.isActive ? 'bg-[#23865A]' : 'bg-[#A3B197]'
                               }`}
                             />
                             {member.isActive ? 'Active' : 'Inactive'}
@@ -752,21 +752,21 @@ export default function VendorAgencyDetailsPage() {
 
       {/* Rejection Reason Modal */}
       {isRejectModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-white rounded-xl border border-slate-200 shadow-xl p-5 space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101817]/55 backdrop-blur-sm">
+          <div className="w-full max-w-md bg-white rounded-xl border border-[#A3B197]/50 shadow-xl p-5 space-y-4">
             <div className="flex items-start justify-between">
               <div>
-                <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900`}>
+                <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720]`}>
                   Reject Agency Application
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#78857F] mt-0.5">
                   Please provide a clear reason for rejecting {agency?.agencyName}.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsRejectModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-[#78857F] hover:text-[#2A2720]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -774,8 +774,8 @@ export default function VendorAgencyDetailsPage() {
 
             <form onSubmit={handleConfirmRejection} className="space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Rejection Reason (Required) <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-[#263431] mb-1">
+                  Rejection Reason (Required) <span className="text-[#D94B45]">*</span>
                 </label>
                 <textarea
                   required
@@ -784,25 +784,25 @@ export default function VendorAgencyDetailsPage() {
                   placeholder="e.g. GST certificate name does not match company registration documents."
                   value={rejectionReason}
                   onChange={(e) => setRejectionReason(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-red-500 focus:ring-2 focus:ring-red-500/10"
+                  className="w-full px-3 py-2 text-xs bg-[#EAF2EF]/60 border border-[#A3B197]/60 text-[#263431] placeholder:text-[#78857F] rounded-lg outline-none focus:bg-white focus:border-[#D94B45] focus:ring-2 focus:ring-[#D94B45]/20"
                 />
-                <span className="text-[10px] text-slate-400 block text-right">
+                <span className="text-[10px] text-[#78857F] block text-right">
                   {rejectionReason.length} / 500
                 </span>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#A3B197]/30">
                 <button
                   type="button"
                   onClick={() => setIsRejectModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="px-3.5 py-1.5 rounded-lg border border-[#A3B197]/50 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={statusMutation.isPending || !rejectionReason.trim()}
-                  className="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold disabled:opacity-50"
+                  className="px-3.5 py-1.5 rounded-lg bg-[#D94B45] hover:bg-[#C03D37] text-white text-xs font-bold disabled:opacity-50"
                 >
                   Confirm Rejection
                 </button>
@@ -814,42 +814,42 @@ export default function VendorAgencyDetailsPage() {
 
       {/* Document Preview Modal */}
       {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[88vh]">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200">
-              <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900 uppercase`}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101817]/70 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl border border-[#A3B197]/50 shadow-2xl w-full max-w-3xl overflow-hidden flex flex-col max-h-[88vh]">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#A3B197]/35 bg-[#EAF2EF]">
+              <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720] uppercase`}>
                 {previewDoc.title} Preview
               </h3>
               <div className="flex items-center gap-2">
                 <a
                   href={previewDoc.objectUrl}
                   download={`${previewDoc.title.toLowerCase().replace(/\s+/g, '-')}`}
-                  className="px-2.5 py-1 rounded border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="px-2.5 py-1 rounded border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#263431] hover:bg-[#D0DDD4]/40"
                 >
                   Download
                 </a>
                 <button
                   type="button"
                   onClick={() => setPreviewDoc(null)}
-                  className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                  className="p-1 text-[#78857F] hover:text-[#2A2720] rounded"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
-            <div className="p-4 bg-slate-100 flex-1 overflow-auto flex items-center justify-center min-h-[420px]">
+            <div className="p-4 bg-[#EAF2EF]/70 flex-1 overflow-auto flex items-center justify-center min-h-[420px]">
               {previewDoc.contentType.includes('pdf') ? (
                 <iframe
                   title={`${previewDoc.title} Preview`}
                   src={previewDoc.objectUrl}
-                  className="w-full h-[65vh] rounded-lg bg-white border border-slate-200"
+                  className="w-full h-[65vh] rounded-lg bg-white border border-[#A3B197]/40"
                 />
               ) : (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={previewDoc.objectUrl}
                   alt={previewDoc.title}
-                  className="max-h-[65vh] max-w-full rounded-lg border border-slate-200 bg-white object-contain"
+                  className="max-h-[65vh] max-w-full rounded-lg border border-[#A3B197]/40 bg-white object-contain"
                 />
               )}
             </div>

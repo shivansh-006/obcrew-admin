@@ -142,7 +142,7 @@ export function CrewProfileDrawer({
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/35 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-[#101817]/45 backdrop-blur-[1px]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -152,20 +152,20 @@ export function CrewProfileDrawer({
         role="dialog"
         aria-modal="true"
         aria-label="Crew profile details"
-        className="relative z-10 w-full max-w-md h-full bg-white border-l border-slate-200 shadow-2xl flex flex-col"
+        className="relative z-10 w-full max-w-md h-full bg-white border-l border-[#A3B197]/50 shadow-2xl flex flex-col"
       >
         {/* Header */}
-        <div className="flex items-start justify-between border-b border-slate-100 p-5 shrink-0">
+        <div className="flex items-start justify-between border-b border-[#A3B197]/30 p-5 shrink-0 bg-[#EAF2EF]/70">
           <div className="min-w-0 pr-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#074139]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#23865A]">
               Crew Profile
             </p>
-            <h2 className={`${microgrammaBold.className} mt-1 text-base font-bold text-slate-900 truncate`}>
+            <h2 className={`${microgrammaBold.className} mt-1 text-base font-bold text-[#2A2720] truncate`}>
               {detailsQuery.isLoading
                 ? 'Loading profile…'
                 : crew?.fullName || 'Crew Member'}
             </h2>
-            <p className="mt-0.5 text-[11px] font-mono text-slate-400 truncate" title={crewId}>
+            <p className="mt-0.5 text-[11px] font-mono text-[#78857F] truncate" title={crewId}>
               ID: {crewId}
             </p>
           </div>
@@ -173,7 +173,7 @@ export function CrewProfileDrawer({
             type="button"
             aria-label="Close crew profile drawer"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#074139]/40 transition-colors"
+            className="rounded-lg p-2 text-[#78857F] hover:text-[#2A2720] hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D5E24A] transition-colors"
           >
             <X size={18} />
           </button>
@@ -184,7 +184,7 @@ export function CrewProfileDrawer({
           {authUnavailable ? (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900"
+              className="flex items-start gap-2.5 rounded-xl border border-[#E99A35]/35 bg-[#E99A35]/12 p-3.5 text-xs text-[#B57018]"
             >
               <AlertTriangle size={16} className="mt-0.5 shrink-0" />
               <span>Admin authentication is required to load crew profile details.</span>
@@ -194,7 +194,7 @@ export function CrewProfileDrawer({
           ) : detailsQuery.isError ? (
             <div
               role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 space-y-3"
+              className="rounded-xl border border-[#D94B45]/30 bg-[#D94B45]/10 p-4 text-xs text-[#C03D37] space-y-3"
             >
               <p className="font-semibold">
                 {detailsQuery.error.message === 'AUTHENTICATION'
@@ -206,7 +206,7 @@ export function CrewProfileDrawer({
               <button
                 type="button"
                 onClick={() => void detailsQuery.refetch()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-rose-200 font-semibold text-rose-700 hover:bg-rose-100/50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-[#D94B45]/35 font-semibold text-[#C03D37] hover:bg-[#D94B45]/10"
               >
                 <RefreshCw size={13} />
                 Retry
@@ -217,17 +217,17 @@ export function CrewProfileDrawer({
               {statusSuccess && (
                 <div
                   role="status"
-                  className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#23865A]/30 bg-[#23865A]/10 p-3 text-xs text-[#23865A]"
                 >
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                    <CheckCircle2 size={14} className="text-[#23865A] shrink-0" />
                     <span>{statusSuccess}</span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setStatusSuccess(null)}
                     aria-label="Dismiss notification"
-                    className="p-0.5 text-emerald-600 hover:text-emerald-800"
+                    className="p-0.5 text-[#23865A] hover:text-[#1C6D49]"
                   >
                     <X size={13} />
                   </button>
@@ -239,8 +239,8 @@ export function CrewProfileDrawer({
                 <span
                   className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border ${
                     crew.serviceType === 'DRIVER'
-                      ? 'bg-cyan-50 text-cyan-800 border-cyan-200'
-                      : 'bg-amber-50 text-amber-800 border-amber-200'
+                      ? 'bg-[#D5E24A]/35 text-[#2A2720] border-[#D5E24A]'
+                      : 'bg-[#E99A35]/15 text-[#B57018] border-[#E99A35]/35'
                   }`}
                 >
                   {crew.serviceType}
@@ -249,29 +249,29 @@ export function CrewProfileDrawer({
                 <span
                   className={`px-2.5 py-1 rounded text-[10px] font-bold uppercase border ${
                     crew.user.isActive
-                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                      ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
+                      : 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30'
                   }`}
                 >
                   {crew.user.isActive ? 'ACTIVE' : 'SUSPENDED'}
                 </span>
-                <span className="px-2.5 py-1 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">
+                <span className="px-2.5 py-1 rounded text-[10px] font-semibold bg-[#EAF2EF] text-[#263431]">
                   KYC: {crew.kycStatus}
                 </span>
               </div>
 
               {/* Suspension Notice */}
               {!crew.user.isActive && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50/80 p-3.5 text-xs text-rose-900 space-y-1">
-                  <div className="flex items-center gap-1.5 font-bold">
-                    <ShieldAlert size={14} className="text-rose-600" />
+                <div className="rounded-xl border border-[#D94B45]/30 bg-[#D94B45]/10 p-3.5 text-xs text-[#263431] space-y-1">
+                  <div className="flex items-center gap-1.5 font-bold text-[#C03D37]">
+                    <ShieldAlert size={14} className="text-[#D94B45]" />
                     <span>Account Suspended</span>
                   </div>
-                  <p className="text-rose-700">
+                  <p className="text-[#C03D37]">
                     Reason: {crew.suspensionReason || 'No suspension reason recorded.'}
                   </p>
                   {crew.suspendedAt && (
-                    <p className="text-[11px] text-rose-500">
+                    <p className="text-[11px] text-[#78857F]">
                       Suspended on {formatDateTime(crew.suspendedAt)}
                     </p>
                   )}
@@ -280,40 +280,40 @@ export function CrewProfileDrawer({
 
               {/* Lifetime Metrics */}
               <section className="space-y-2.5">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#78857F]">
                   Lifetime Metrics
                 </h3>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                      <BriefcaseBusiness size={13} className="text-[#074139]" />
+                  <div className="p-3.5 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/40">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#78857F] font-medium">
+                      <BriefcaseBusiness size={13} className="text-[#2A2720]" />
                       <span>Completed Trips</span>
                     </div>
-                    <p className={`${microgrammaBold.className} text-lg font-bold text-slate-900 mt-1`}>
+                    <p className={`${microgrammaBold.className} text-lg font-bold text-[#2A2720] mt-1`}>
                       {typeof crew.totalJobsCompleted === 'number'
                         ? crew.totalJobsCompleted
                         : '—'}
                     </p>
                   </div>
 
-                  <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
-                    <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
-                      <Star size={13} className="text-amber-500" />
+                  <div className="p-3.5 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/40">
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#78857F] font-medium">
+                      <Star size={13} className="text-[#E99A35]" />
                       <span>Avg Rating</span>
                     </div>
-                    <p className={`${microgrammaBold.className} text-lg font-bold text-slate-900 mt-1`}>
+                    <p className={`${microgrammaBold.className} text-lg font-bold text-[#2A2720] mt-1`}>
                       {formatRating(crew.avgRating)}
                     </p>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center gap-3">
-                  <Building2 size={16} className="text-[#074139] shrink-0" />
+                <div className="p-3.5 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/40 flex items-center gap-3">
+                  <Building2 size={16} className="text-[#2A2720] shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#78857F]">
                       Linked Agency
                     </p>
-                    <p className="text-xs font-semibold text-slate-800 truncate">
+                    <p className="text-xs font-semibold text-[#263431] truncate">
                       {crew.vendorProfile?.companyName
                         ? crew.vendorProfile.companyName
                         : crew.onboardingType === 'FREELANCE'
@@ -327,8 +327,8 @@ export function CrewProfileDrawer({
               </section>
 
               {/* Profile & Contact Info */}
-              <section className="space-y-3 border-t border-slate-100 pt-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <section className="space-y-3 border-t border-[#A3B197]/30 pt-4">
+                <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#78857F]">
                   Profile Information
                 </h3>
                 <div className="space-y-2.5 text-xs">
@@ -360,45 +360,45 @@ export function CrewProfileDrawer({
               </section>
 
               {/* Vehicle Info */}
-              <section className="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <section className="space-y-2.5 border-t border-[#A3B197]/30 pt-4">
+                <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#78857F]">
                   Vehicle Information
                 </h3>
                 {crew.vehicle &&
                 (crew.vehicle.registrationNumber || crew.vehicle.make || crew.vehicle.model) ? (
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs space-y-1">
-                    <div className="flex items-center gap-1.5 font-semibold text-slate-800">
-                      <Car size={14} className="text-[#074139]" />
+                  <div className="p-3 rounded-xl bg-[#EAF2EF]/70 border border-[#A3B197]/40 text-xs space-y-1">
+                    <div className="flex items-center gap-1.5 font-semibold text-[#2A2720]">
+                      <Car size={14} className="text-[#2A2720]" />
                       <span>
                         {[crew.vehicle.make, crew.vehicle.model].filter(Boolean).join(' ') ||
                           'Vehicle'}
                       </span>
                     </div>
                     {crew.vehicle.registrationNumber && (
-                      <p className="text-slate-500 font-mono text-[11px]">
+                      <p className="text-[#78857F] font-mono text-[11px]">
                         Reg: {crew.vehicle.registrationNumber}
                       </p>
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <p className="text-xs text-[#78857F] bg-[#EAF2EF]/60 p-3 rounded-xl border border-[#A3B197]/30">
                     No crew vehicle assigned (not supplied by backend).
                   </p>
                 )}
               </section>
 
               {/* KYC Documents */}
-              <section className="space-y-2.5 border-t border-slate-100 pt-4">
-                <h3 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <section className="space-y-2.5 border-t border-[#A3B197]/30 pt-4">
+                <h3 className="text-[10px] font-bold uppercase tracking-wider text-[#78857F]">
                   KYC Documents ({crew.documents.length})
                 </h3>
                 {docError && (
-                  <p role="alert" className="text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5">
+                  <p role="alert" className="text-xs text-[#C03D37] bg-[#D94B45]/10 border border-[#D94B45]/30 rounded-lg p-2.5">
                     {docError}
                   </p>
                 )}
                 {crew.documents.length === 0 ? (
-                  <p className="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100">
+                  <p className="text-xs text-[#78857F] bg-[#EAF2EF]/60 p-3 rounded-xl border border-[#A3B197]/30">
                     No KYC documents on file.
                   </p>
                 ) : (
@@ -406,20 +406,20 @@ export function CrewProfileDrawer({
                     {crew.documents.map((doc) => (
                       <div
                         key={doc.id}
-                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200/80 bg-slate-50/50 text-xs"
+                        className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-[#A3B197]/40 bg-[#EAF2EF]/50 text-xs"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <FileText size={14} className="text-slate-500 shrink-0" />
+                          <FileText size={14} className="text-[#78857F] shrink-0" />
                           <div className="min-w-0">
-                            <p className="font-semibold text-slate-800 truncate">{doc.docType}</p>
-                            <p className="text-[10px] text-slate-500">Status: {doc.status}</p>
+                            <p className="font-semibold text-[#2A2720] truncate">{doc.docType}</p>
+                            <p className="text-[10px] text-[#78857F]">Status: {doc.status}</p>
                           </div>
                         </div>
                         <button
                           type="button"
                           disabled={openingDocId === doc.id}
                           onClick={() => void handleOpenDocument(doc.id, doc.fileUrl)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#A3B197]/50 text-[11px] font-semibold text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-50 shrink-0"
                         >
                           <span>{openingDocId === doc.id ? 'Opening…' : 'View'}</span>
                           <ExternalLink size={11} />
@@ -435,7 +435,7 @@ export function CrewProfileDrawer({
 
         {/* Account Governance Footer */}
         {crew && !authUnavailable && (
-          <div className="border-t border-slate-100 p-4 bg-slate-50/70 shrink-0">
+          <div className="border-t border-[#A3B197]/30 p-4 bg-[#EAF2EF]/60 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -444,8 +444,8 @@ export function CrewProfileDrawer({
               }}
               className={`w-full py-2.5 px-4 rounded-lg text-xs font-bold transition-colors ${
                 crew.user.isActive
-                  ? 'bg-white border border-rose-200 text-rose-600 hover:bg-rose-50'
-                  : 'bg-[#074139] text-white hover:bg-[#0a5e52]'
+                  ? 'bg-white border border-[#D94B45]/40 text-[#D94B45] hover:bg-[#D94B45]/10'
+                  : 'bg-[#23865A] text-white hover:bg-[#1C6D49]'
               }`}
             >
               {crew.user.isActive ? 'Suspend Account' : 'Reactivate Account'}
@@ -484,20 +484,20 @@ function formatRating(avgRating: string | number | null | undefined): string {
 function DutyBadge({ isOnline, isBusy }: { isOnline: boolean; isBusy: boolean }) {
   if (isBusy) {
     return (
-      <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase border bg-cyan-50 text-cyan-800 border-cyan-200">
+      <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase border bg-[#101817] text-[#D5E24A] border-[#101817]">
         ON JOB
       </span>
     );
   }
   if (isOnline) {
     return (
-      <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase border bg-emerald-50 text-emerald-700 border-emerald-200">
+      <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase border bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30">
         ONLINE
       </span>
     );
   }
   return (
-    <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase border bg-slate-100 text-slate-600 border-slate-200">
+    <span className="px-2.5 py-1 rounded text-[10px] font-bold uppercase border bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50">
       OFFLINE
     </span>
   );
@@ -514,10 +514,10 @@ function InfoRow({
 }) {
   return (
     <div className="flex items-start gap-2.5">
-      <span className="mt-0.5 text-slate-400 shrink-0">{icon}</span>
+      <span className="mt-0.5 text-[#78857F] shrink-0">{icon}</span>
       <div className="min-w-0">
-        <p className="text-[10px] text-slate-400 uppercase font-semibold">{label}</p>
-        <p className="text-xs font-medium text-slate-800 break-words">{value}</p>
+        <p className="text-[10px] text-[#78857F] uppercase font-semibold">{label}</p>
+        <p className="text-xs font-medium text-[#263431] break-words">{value}</p>
       </div>
     </div>
   );
@@ -527,19 +527,19 @@ function DrawerSkeleton() {
   return (
     <div className="space-y-5 animate-pulse">
       <div className="flex gap-2">
-        <div className="h-6 w-16 bg-slate-100 rounded" />
-        <div className="h-6 w-16 bg-slate-100 rounded" />
-        <div className="h-6 w-16 bg-slate-100 rounded" />
+        <div className="h-6 w-16 bg-[#EAF2EF] rounded" />
+        <div className="h-6 w-16 bg-[#EAF2EF] rounded" />
+        <div className="h-6 w-16 bg-[#EAF2EF] rounded" />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div className="h-20 bg-slate-100 rounded-xl" />
-        <div className="h-20 bg-slate-100 rounded-xl" />
+        <div className="h-20 bg-[#EAF2EF] rounded-xl" />
+        <div className="h-20 bg-[#EAF2EF] rounded-xl" />
       </div>
-      <div className="h-14 bg-slate-100 rounded-xl" />
+      <div className="h-14 bg-[#EAF2EF] rounded-xl" />
       <div className="space-y-3 pt-2">
-        <div className="h-10 bg-slate-100 rounded-lg" />
-        <div className="h-10 bg-slate-100 rounded-lg" />
-        <div className="h-10 bg-slate-100 rounded-lg" />
+        <div className="h-10 bg-[#EAF2EF] rounded-lg" />
+        <div className="h-10 bg-[#EAF2EF] rounded-lg" />
+        <div className="h-10 bg-[#EAF2EF] rounded-lg" />
       </div>
     </div>
   );

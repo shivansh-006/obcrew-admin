@@ -105,15 +105,15 @@ export default function IncidentsPage() {
   const getStatusBadge = (status: IncidentStatus) => {
     switch (status) {
       case 'OPEN':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
+        return 'bg-[#E99A35]/15 text-[#B57018] border-[#E99A35]/35';
       case 'UNDER_REVIEW':
-        return 'bg-blue-50 text-blue-700 border-blue-200';
+        return 'bg-[#EAF2EF] text-[#263431] border-[#A3B197]/60';
       case 'RESOLVED':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        return 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30';
       case 'DISMISSED':
-        return 'bg-slate-100 text-slate-700 border-slate-200';
+        return 'bg-[#D0DDD4]/70 text-[#78857F] border-[#A3B197]/50';
       default:
-        return 'bg-slate-50 text-slate-600 border-slate-200';
+        return 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50';
     }
   };
 
@@ -121,12 +121,12 @@ export default function IncidentsPage() {
     const severity = getIncidentSeverity(type);
     switch (severity) {
       case 'HIGH':
-        return 'bg-red-50 text-red-700 border-red-200';
+        return 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30';
       case 'MEDIUM':
-        return 'bg-amber-50 text-amber-700 border-amber-200';
+        return 'bg-[#E99A35]/15 text-[#B57018] border-[#E99A35]/35';
       case 'LOW':
       default:
-        return 'bg-slate-100 text-slate-700 border-slate-200';
+        return 'bg-[#EAF2EF] text-[#78857F] border-[#A3B197]/50';
     }
   };
 
@@ -136,11 +136,11 @@ export default function IncidentsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1
-            className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}
+            className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720] tracking-wide`}
           >
             Quality & Incident Disputes
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#78857F] mt-1">
             Review customer complaints, investigate crew quality disputes, and adjudicate disciplinary resolutions.
           </p>
         </div>
@@ -148,11 +148,11 @@ export default function IncidentsPage() {
         <button
           onClick={() => refetch()}
           disabled={isFetching}
-          className="px-3.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-2 self-start sm:self-auto transition-all shadow-sm disabled:opacity-60"
+          className="px-3.5 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white hover:bg-[#EAF2EF] text-[#263431] text-xs font-semibold flex items-center gap-2 self-start sm:self-auto transition-all shadow-sm disabled:opacity-60"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 text-slate-500 ${
-              isFetching ? 'animate-spin text-[#074139]' : ''
+            className={`h-3.5 w-3.5 text-[#78857F] ${
+              isFetching ? 'animate-spin text-[#2A2720]' : ''
             }`}
           />
           <span>{isFetching ? 'Refreshing…' : 'Refresh'}</span>
@@ -211,7 +211,7 @@ export default function IncidentsPage() {
       </div>
 
       {/* Filter and Control Bar */}
-      <div className="p-4 rounded-2xl bg-white border border-[#CAEDE6]/60 shadow-xs space-y-4">
+      <div className="p-4 rounded-2xl bg-white border border-[#A3B197]/45 shadow-xs space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Status Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
@@ -231,8 +231,8 @@ export default function IncidentsPage() {
                   onClick={() => handleStatusTabChange(tab.id)}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all shrink-0 ${
                     active
-                      ? 'bg-[#074139] text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
+                      : 'text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
                   }`}
                 >
                   {tab.label}
@@ -243,11 +243,11 @@ export default function IncidentsPage() {
 
           {/* Category Dropdown */}
           <div className="flex items-center gap-2">
-            <Filter className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+            <Filter className="h-3.5 w-3.5 text-[#78857F] shrink-0" />
             <select
               value={typeFilter}
               onChange={handleCategoryChange}
-              className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:border-[#074139] text-slate-700 font-medium"
+              className="px-3 py-1.5 text-xs bg-[#EAF2EF]/70 border border-[#A3B197]/50 rounded-lg outline-none focus:bg-white focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40 text-[#263431] font-medium"
             >
               {INCIDENT_CATEGORIES.map((cat) => (
                 <option key={cat.value} value={cat.value}>
@@ -267,36 +267,36 @@ export default function IncidentsPage() {
             {[1, 2, 3].map((i) => (
               <div
                 key={i}
-                className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-3 animate-pulse"
+                className="p-5 rounded-xl bg-white border border-[#A3B197]/40 shadow-sm space-y-3 animate-pulse"
               >
                 <div className="flex justify-between items-start">
                   <div className="space-y-1.5">
-                    <div className="h-3 w-32 bg-slate-200 rounded" />
-                    <div className="h-4 w-48 bg-slate-200 rounded" />
-                    <div className="h-3 w-40 bg-slate-200 rounded" />
+                    <div className="h-3 w-32 bg-[#EAF2EF] rounded" />
+                    <div className="h-4 w-48 bg-[#EAF2EF] rounded" />
+                    <div className="h-3 w-40 bg-[#EAF2EF] rounded" />
                   </div>
-                  <div className="h-5 w-20 bg-slate-200 rounded" />
+                  <div className="h-5 w-20 bg-[#EAF2EF] rounded" />
                 </div>
-                <div className="h-10 bg-slate-100 rounded-lg" />
+                <div className="h-10 bg-[#EAF2EF]/70 rounded-lg" />
               </div>
             ))}
           </div>
         ) : isError ? (
           /* Error Banner */
-          <div className="p-8 rounded-xl bg-red-50 border border-red-200 text-center space-y-3">
-            <AlertTriangle className="h-8 w-8 text-red-600 mx-auto" />
+          <div className="p-8 rounded-xl bg-[#D94B45]/10 border border-[#D94B45]/30 text-center space-y-3">
+            <AlertTriangle className="h-8 w-8 text-[#D94B45] mx-auto" />
             <div className="space-y-1">
-              <h3 className="text-sm font-bold text-red-900">
+              <h3 className="text-sm font-bold text-[#2A2720]">
                 Failed to Load Incident Reports
               </h3>
-              <p className="text-xs text-red-700 max-w-md mx-auto">
+              <p className="text-xs text-[#C03D37] max-w-md mx-auto">
                 {error?.message ||
                   'Could not connect to obpark-backend. Please verify API server status.'}
               </p>
             </div>
             <button
               onClick={() => refetch()}
-              className="px-4 py-2 bg-white border border-red-300 rounded-lg text-red-700 hover:bg-red-50 font-semibold text-xs transition-colors shadow-sm inline-flex items-center gap-1.5"
+              className="px-4 py-2 bg-white border border-[#D94B45]/35 rounded-lg text-[#C03D37] hover:bg-[#D94B45]/10 font-semibold text-xs transition-colors shadow-sm inline-flex items-center gap-1.5"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Retry Connection
@@ -304,15 +304,15 @@ export default function IncidentsPage() {
           </div>
         ) : incidents.length === 0 ? (
           /* Empty State */
-          <div className="p-12 rounded-xl bg-white border border-slate-200/80 shadow-sm text-center space-y-3">
-            <CheckCircle2 className="h-10 w-10 text-[#95D0CC] mx-auto" />
+          <div className="p-12 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm text-center space-y-3">
+            <CheckCircle2 className="h-10 w-10 text-[#839D92] mx-auto" />
             <div className="space-y-1">
               <h3
-                className={`${microgrammaBold.className} text-base font-bold text-slate-800`}
+                className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}
               >
                 No Incidents Found
               </h3>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">
+              <p className="text-xs text-[#78857F] max-w-sm mx-auto">
                 {statusFilter !== 'ALL' || typeFilter !== 'ALL'
                   ? 'No incident disputes match the selected filters. Try broadening your criteria.'
                   : 'There are currently no active or filed incident reports in the quality loop.'}
@@ -325,7 +325,7 @@ export default function IncidentsPage() {
                   setTypeFilter('ALL');
                   setPage(1);
                 }}
-                className="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition-all"
+                className="px-3.5 py-1.5 bg-[#EAF2EF] hover:bg-[#D0DDD4] text-[#263431] rounded-lg text-xs font-semibold transition-all"
               >
                 Clear All Filters
               </button>
@@ -339,33 +339,33 @@ export default function IncidentsPage() {
             return (
               <div
                 key={inc.incidentId}
-                className="p-5 rounded-2xl bg-white border border-[#CAEDE6]/60 shadow-xs space-y-3.5 hover:border-[#074139]/30 transition-all"
+                className="p-5 rounded-2xl bg-white border border-[#A3B197]/45 shadow-xs space-y-3.5 hover:border-[#2A2720]/35 transition-all"
               >
                 {/* Header Row */}
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[10px] font-mono text-[#78857F]">
                         ID: {inc.incidentId.slice(0, 8)}…
                       </span>
-                      <span className="text-[10px] font-bold text-slate-300">·</span>
-                      <span className="text-[10px] font-mono font-bold text-[#074139]">
+                      <span className="text-[10px] font-bold text-[#A3B197]">·</span>
+                      <span className="text-[10px] font-mono font-bold text-[#2A2720]">
                         Booking: {inc.bookingCode}
                       </span>
-                      <span className="text-[10px] font-bold text-slate-300">·</span>
-                      <span className="text-[10px] text-slate-500 uppercase">
+                      <span className="text-[10px] font-bold text-[#A3B197]">·</span>
+                      <span className="text-[10px] text-[#78857F] uppercase">
                         {inc.serviceType.replace('_', ' ')}
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-slate-900 mt-1">
+                    <h3 className="text-sm font-bold text-[#2A2720] mt-1">
                       {formatIncidentTypeLabel(inc.type)}
                     </h3>
 
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#78857F] mt-0.5">
                       Reported by:{' '}
-                      <strong className="text-slate-700">{inc.reportedBy}</strong>
-                      <span className="text-slate-400 mx-1.5">|</span>
+                      <strong className="text-[#263431]">{inc.reportedBy}</strong>
+                      <span className="text-[#A3B197] mx-1.5">|</span>
                       <span>Filed: {formatDateTime(inc.createdAt)}</span>
                     </p>
                   </div>
@@ -390,17 +390,17 @@ export default function IncidentsPage() {
                 </div>
 
                 {/* Footer Action Row */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-3 border-t border-slate-100 gap-2">
-                  <span className="text-[11px] text-slate-400">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pt-3 border-t border-[#A3B197]/25 gap-2">
+                  <span className="text-[11px] text-[#78857F]">
                     Last updated: {formatDateTime(inc.updatedAt)}
                   </span>
 
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setSelectedDetailId(inc.incidentId)}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
+                      className="px-3 py-1.5 rounded-lg bg-white border border-[#A3B197]/50 hover:bg-[#EAF2EF] text-[#263431] text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-sm"
                     >
-                      <Eye className="h-3.5 w-3.5 text-slate-500" />
+                      <Eye className="h-3.5 w-3.5 text-[#78857F]" />
                       <span>View Details</span>
                     </button>
 
@@ -409,7 +409,7 @@ export default function IncidentsPage() {
                         <button
                           onClick={(e) => handleQuickReview(e, inc.incidentId)}
                           disabled={reviewMutation.isPending}
-                          className="px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors disabled:opacity-50"
+                          className="px-3 py-1.5 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 hover:bg-[#D0DDD4] text-[#2A2720] text-xs font-bold transition-colors disabled:opacity-50"
                         >
                           Review
                         </button>
@@ -425,7 +425,7 @@ export default function IncidentsPage() {
                               mode: 'DISMISS',
                             })
                           }
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#D0DDD4]/70 hover:bg-[#D0DDD4] text-[#263431] text-xs font-semibold transition-colors"
                         >
                           Dismiss
                         </button>
@@ -441,7 +441,7 @@ export default function IncidentsPage() {
                               mode: 'RESOLVE',
                             })
                           }
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm"
+                          className="px-3 py-1.5 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold transition-colors shadow-sm"
                         >
                           Resolve & Close
                         </button>
@@ -462,7 +462,7 @@ export default function IncidentsPage() {
                               mode: 'DISMISS',
                             })
                           }
-                          className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+                          className="px-3 py-1.5 rounded-lg bg-[#D0DDD4]/70 hover:bg-[#D0DDD4] text-[#263431] text-xs font-semibold transition-colors"
                         >
                           Dismiss
                         </button>
@@ -478,7 +478,7 @@ export default function IncidentsPage() {
                               mode: 'RESOLVE',
                             })
                           }
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors shadow-sm"
+                          className="px-3 py-1.5 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold transition-colors shadow-sm"
                         >
                           Resolve & Close
                         </button>
@@ -493,10 +493,10 @@ export default function IncidentsPage() {
 
         {/* Pagination Bar */}
         {totalPages > 1 && (
-          <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-slate-200/80 shadow-sm text-xs text-slate-600">
+          <div className="flex items-center justify-between p-4 bg-white rounded-xl border border-[#A3B197]/45 shadow-sm text-xs text-[#78857F]">
             <span>
-              Showing page <strong className="text-slate-800">{page}</strong> of{' '}
-              <strong className="text-slate-800">{totalPages}</strong> ({total}{' '}
+              Showing page <strong className="text-[#2A2720]">{page}</strong> of{' '}
+              <strong className="text-[#2A2720]">{totalPages}</strong> ({total}{' '}
               total incidents)
             </span>
 
@@ -504,7 +504,7 @@ export default function IncidentsPage() {
               <button
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white hover:bg-[#EAF2EF] text-[#263431] text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Previous
@@ -512,7 +512,7 @@ export default function IncidentsPage() {
               <button
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
-                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white hover:bg-[#EAF2EF] text-[#263431] text-xs font-semibold flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />

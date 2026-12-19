@@ -80,7 +80,7 @@ export function DocumentViewerModal({ crewId, doc, onClose }: DocumentViewerModa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/65 backdrop-blur-sm p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -89,14 +89,14 @@ export function DocumentViewerModal({ crewId, doc, onClose }: DocumentViewerModa
         role="dialog"
         aria-modal="true"
         aria-label={`${formatLabel(doc.docType)} preview`}
-        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white rounded-xl border border-slate-200/80 shadow-xl overflow-hidden"
+        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white rounded-xl border border-[#A3B197]/50 shadow-xl overflow-hidden"
       >
         {/* Header */}
-        <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div className="p-4 border-b border-[#A3B197]/35 bg-[#EAF2EF] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
-            <FileText className="h-4 w-4 text-slate-400 shrink-0" />
-            <span className="text-sm font-bold text-slate-900 truncate">{formatLabel(doc.docType)}</span>
-            <span className="px-2 py-0.5 rounded border border-slate-200 bg-slate-100 text-[10px] font-bold uppercase text-slate-700">
+            <FileText className="h-4 w-4 text-[#78857F] shrink-0" />
+            <span className="text-sm font-bold text-[#2A2720] truncate">{formatLabel(doc.docType)}</span>
+            <span className="px-2 py-0.5 rounded border border-[#A3B197]/50 bg-white text-[10px] font-bold uppercase text-[#263431]">
               {formatLabel(doc.status)}
             </span>
           </div>
@@ -108,18 +108,18 @@ export function DocumentViewerModal({ crewId, doc, onClose }: DocumentViewerModa
                   onClick={zoomOut}
                   disabled={zoom <= MIN_ZOOM}
                   title="Zoom out"
-                  className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ZoomOut className="h-4 w-4" />
                 </button>
-                <span className="w-12 text-center text-xs font-semibold text-slate-700">
+                <span className="w-12 text-center text-xs font-semibold text-[#263431]">
                   {Math.round(zoom * 100)}%
                 </span>
                 <button
                   onClick={zoomIn}
                   disabled={zoom >= MAX_ZOOM}
                   title="Zoom in"
-                  className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <ZoomIn className="h-4 w-4" />
                 </button>
@@ -127,17 +127,17 @@ export function DocumentViewerModal({ crewId, doc, onClose }: DocumentViewerModa
                   onClick={resetZoom}
                   disabled={zoom === 1}
                   title="Reset zoom"
-                  className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <RotateCcw className="h-4 w-4" />
                 </button>
-                <span className="w-px h-5 bg-slate-200 mx-1" />
+                <span className="w-px h-5 bg-[#A3B197]/40 mx-1" />
               </>
             )}
             <button
               onClick={onClose}
               title="Close"
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              className="p-1.5 rounded-lg text-[#78857F] hover:text-[#2A2720] hover:bg-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -145,13 +145,13 @@ export function DocumentViewerModal({ crewId, doc, onClose }: DocumentViewerModa
         </div>
 
         {/* Body */}
-        <div ref={viewportRef} className="h-[70vh] bg-slate-50 overflow-auto flex">
+        <div ref={viewportRef} className="h-[70vh] bg-[#EAF2EF]/60 overflow-auto flex">
           {isPending ? (
-            <div className="m-auto flex items-center gap-2 text-xs text-slate-500">
-              <Loader2 className="h-4 w-4 animate-spin text-[#074139]" />
+            <div className="m-auto flex items-center gap-2 text-xs text-[#78857F]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#2A2720]" />
               Loading document…
             </div>
-        ) : isError ? (
+          ) : isError ? (
             <div className="m-auto">
               <CrewErrorState
                 error={error}
@@ -171,11 +171,11 @@ export function DocumentViewerModal({ crewId, doc, onClose }: DocumentViewerModa
             <iframe src={fileUrl} title={formatLabel(doc.docType)} className="w-full h-full border-0 bg-white" />
           ) : (
             <div className="m-auto flex flex-col items-center gap-3 text-center px-6">
-              <p className="text-xs text-slate-500">Preview not available for this file type.</p>
+              <p className="text-xs text-[#78857F]">Preview not available for this file type.</p>
               <a
                 href={fileUrl}
                 download={doc.docType}
-                className="px-3 py-1.5 rounded-lg bg-[#074139] text-white text-xs font-semibold flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] text-xs font-semibold flex items-center gap-1.5"
               >
                 <Download className="h-3.5 w-3.5" />
                 Download

@@ -166,7 +166,7 @@ function normalizeResponse(raw: unknown, page: number, limit: number): Paginated
 
 export default function BookingsPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-xs text-slate-500">Loading dispatch operations…</div>}>
+    <Suspense fallback={<div className="p-6 text-xs text-[#78857F]">Loading dispatch operations…</div>}>
       <BookingsContent />
     </Suspense>
   );
@@ -257,10 +257,10 @@ function BookingsContent() {
   return (
     <div className="space-y-6">
       {toast && (
-        <div className="fixed right-6 top-20 z-[80] flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-800 shadow-lg">
+        <div className="fixed right-6 top-20 z-[80] flex items-center gap-2 rounded-lg border border-[#23865A]/30 bg-[#EAF2EF] px-4 py-3 text-xs font-semibold text-[#23865A] shadow-lg">
           <CheckCircle2 className="h-4 w-4" />
           {toast}
-          <button type="button" onClick={() => setToast(null)} className="ml-2 text-emerald-600">
+          <button type="button" onClick={() => setToast(null)} className="ml-2 text-[#23865A] hover:text-[#1C6D49]">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -268,10 +268,10 @@ function BookingsContent() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}>
+          <h1 className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720] tracking-wide`}>
             Dispatch Operations
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#78857F] mt-1">
             Monitor customer rides and RSA mechanic breakdown jobs across live booking operations.
           </p>
         </div>
@@ -280,7 +280,7 @@ function BookingsContent() {
             type="button"
             onClick={() => query.refetch()}
             disabled={query.isFetching}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#A3B197]/50 bg-white px-3 py-2 text-xs font-semibold text-[#263431] shadow-sm hover:bg-[#EAF2EF] disabled:opacity-60 transition-colors"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${query.isFetching ? 'animate-spin' : ''}`} />
             Refresh
@@ -290,22 +290,22 @@ function BookingsContent() {
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         {[
-          ['Total Bookings', stats.total, 'text-slate-900'],
-          ['Pending Bookings', stats.pending, 'text-amber-600'],
-          ['Active Bookings', stats.active, 'text-violet-700'],
-          ['Completed Bookings', stats.completed, 'text-emerald-700'],
-          ['Cancelled Bookings', stats.cancelled, 'text-red-700'],
+          ['Total Bookings', stats.total, 'text-[#2A2720]'],
+          ['Pending Bookings', stats.pending, 'text-[#B57018]'],
+          ['Active Bookings', stats.active, 'text-[#263431]'],
+          ['Completed Bookings', stats.completed, 'text-[#23865A]'],
+          ['Cancelled Bookings', stats.cancelled, 'text-[#D94B45]'],
         ].map(([label, value, color]) => (
-          <div key={String(label)} className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">{label}</p>
+          <div key={String(label)} className="rounded-xl border border-[#A3B197]/45 bg-white p-4 shadow-sm">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#78857F]">{label}</p>
             <p className={`${microgrammaBold.className} mt-1 text-xl font-bold ${color}`}>{value}</p>
           </div>
         ))}
       </div>
 
-      <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm space-y-3">
+      <div className="rounded-xl border border-[#A3B197]/45 bg-white p-4 shadow-sm space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-          <label className="text-[10px] font-bold uppercase text-slate-400">
+          <label className="text-[10px] font-bold uppercase text-[#78857F]">
             Booking Code / Phone
             <input
               type="text"
@@ -315,10 +315,10 @@ function BookingsContent() {
                 setPage(1);
               }}
               placeholder="e.g. OB-123456 or +91..."
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs normal-case text-slate-700 outline-none focus:border-[#074139]"
+              className="mt-1.5 w-full rounded-lg border border-[#A3B197]/60 bg-white px-3 py-2 text-xs normal-case text-[#263431] placeholder:text-[#78857F] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
             />
           </label>
-          <label className="text-[10px] font-bold uppercase text-slate-400">
+          <label className="text-[10px] font-bold uppercase text-[#78857F]">
             Booking Status
             <select
               value={statusFilter}
@@ -326,7 +326,7 @@ function BookingsContent() {
                 setStatusFilter(event.target.value as BookingStatus | 'ALL');
                 setPage(1);
               }}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs normal-case text-slate-700 outline-none focus:border-[#074139]"
+              className="mt-1.5 w-full rounded-lg border border-[#A3B197]/60 bg-white px-3 py-2 text-xs normal-case text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
             >
               <option value="ALL">All</option>
               {STATUSES.map((status) => (
@@ -335,7 +335,7 @@ function BookingsContent() {
             </select>
           </label>
 
-          <label className="text-[10px] font-bold uppercase text-slate-400">
+          <label className="text-[10px] font-bold uppercase text-[#78857F]">
             Service Type
             <select
               value={serviceFilter}
@@ -343,7 +343,7 @@ function BookingsContent() {
                 setServiceFilter(event.target.value as BookingServiceType | 'ALL');
                 setPage(1);
               }}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs normal-case text-slate-700 outline-none focus:border-[#074139]"
+              className="mt-1.5 w-full rounded-lg border border-[#A3B197]/60 bg-white px-3 py-2 text-xs normal-case text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
             >
               <option value="ALL">All</option>
               <option value="CHAUFFEUR">CHAUFFEUR</option>
@@ -351,7 +351,7 @@ function BookingsContent() {
             </select>
           </label>
 
-          <label className="text-[10px] font-bold uppercase text-slate-400">
+          <label className="text-[10px] font-bold uppercase text-[#78857F]">
             Date
             <select
               value={dateMode}
@@ -359,7 +359,7 @@ function BookingsContent() {
                 setDateMode(event.target.value as 'ALL' | 'TODAY' | 'CUSTOM');
                 setPage(1);
               }}
-              className="mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs normal-case text-slate-700 outline-none focus:border-[#074139]"
+              className="mt-1.5 w-full rounded-lg border border-[#A3B197]/60 bg-white px-3 py-2 text-xs normal-case text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
             >
               <option value="ALL">All dates</option>
               <option value="TODAY">Today</option>
@@ -371,71 +371,71 @@ function BookingsContent() {
 
         {dateMode === 'CUSTOM' && (
           <div className="flex flex-col sm:flex-row items-end gap-3">
-            <label className="text-[10px] font-bold uppercase text-slate-400">
+            <label className="text-[10px] font-bold uppercase text-[#78857F]">
               Start date
-              <input type="date" value={startDate} onChange={(event) => { setStartDate(event.target.value); setPage(1); }} className="mt-1.5 block rounded-lg border border-slate-200 px-3 py-2 text-xs normal-case text-slate-700" />
+              <input type="date" value={startDate} onChange={(event) => { setStartDate(event.target.value); setPage(1); }} className="mt-1.5 block rounded-lg border border-[#A3B197]/60 px-3 py-2 text-xs normal-case text-[#263431]" />
             </label>
-            <label className="text-[10px] font-bold uppercase text-slate-400">
+            <label className="text-[10px] font-bold uppercase text-[#78857F]">
               End date
-              <input type="date" value={endDate} min={startDate} onChange={(event) => { setEndDate(event.target.value); setPage(1); }} className="mt-1.5 block rounded-lg border border-slate-200 px-3 py-2 text-xs normal-case text-slate-700" />
+              <input type="date" value={endDate} min={startDate} onChange={(event) => { setEndDate(event.target.value); setPage(1); }} className="mt-1.5 block rounded-lg border border-[#A3B197]/60 px-3 py-2 text-xs normal-case text-[#263431]" />
             </label>
           </div>
         )}
 
         <div className="flex justify-end">
-          <button type="button" onClick={resetFilters} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+          <button type="button" onClick={resetFilters} className="rounded-lg border border-[#A3B197]/50 px-3 py-2 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] transition-colors">
             Reset filters
           </button>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm">
+      <div className="overflow-hidden rounded-xl border border-[#A3B197]/45 bg-white shadow-sm">
         {query.isLoading ? (
           <div className="p-6 space-y-3">
             {[1, 2, 3, 4].map((row) => (
-              <div key={row} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+              <div key={row} className="h-12 animate-pulse rounded-lg bg-[#EAF2EF]" />
             ))}
           </div>
         ) : query.isError ? (
           <div className="p-10 text-center">
-            <AlertCircle className="mx-auto h-8 w-8 text-red-500" />
-            <p className="mt-2 text-sm font-bold text-red-900">Failed to load bookings</p>
-            <p className="mt-1 text-xs text-red-700">{query.error?.message || 'Unable to retrieve booking operations.'}</p>
-            <button type="button" onClick={() => query.refetch()} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-300 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-50">
+            <AlertCircle className="mx-auto h-8 w-8 text-[#D94B45]" />
+            <p className="mt-2 text-sm font-bold text-[#2A2720]">Failed to load bookings</p>
+            <p className="mt-1 text-xs text-[#C03D37]">{query.error?.message || 'Unable to retrieve booking operations.'}</p>
+            <button type="button" onClick={() => query.refetch()} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#D94B45]/35 px-3 py-2 text-xs font-semibold text-[#C03D37] hover:bg-[#D94B45]/10">
               <RefreshCw className="h-3.5 w-3.5" /> Retry
             </button>
           </div>
         ) : bookings.length === 0 ? (
           <div className="p-12 text-center">
-            <Calendar className="mx-auto h-8 w-8 text-slate-300" />
-            <p className="mt-2 text-sm font-semibold text-slate-700">No bookings match these filters</p>
-            <p className="mt-1 text-xs text-slate-500">Adjust or reset the current filters.</p>
+            <Calendar className="mx-auto h-8 w-8 text-[#839D92]" />
+            <p className="mt-2 text-sm font-semibold text-[#2A2720]">No bookings match these filters</p>
+            <p className="mt-1 text-xs text-[#78857F]">Adjust or reset the current filters.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] text-left">
-              <thead className="border-b border-slate-100 bg-slate-50/70">
+              <thead className="border-b border-[#A3B197]/35 bg-[#EAF2EF]">
                 <tr>
                   {['Booking ID', 'Customer', 'Service Type', 'Assigned Crew', 'Status', 'Fare', 'Created At', 'Actions'].map((heading) => (
-                    <th key={heading} className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">{heading}</th>
+                    <th key={heading} className="px-4 py-3 text-[10px] font-bold uppercase tracking-wider text-[#78857F]">{heading}</th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#A3B197]/25">
                 {bookings.map((booking) => (
-                  <tr key={booking.id} className="hover:bg-slate-50/60">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-slate-800">{booking.bookingCode || booking.id}</td>
+                  <tr key={booking.id} className="hover:bg-[#EAF2EF]/50 transition-colors">
+                    <td className="px-4 py-3 font-mono text-xs font-semibold text-[#2A2720]">{booking.bookingCode || booking.id}</td>
                     <td className="px-4 py-3 text-xs">
-                      <p className="font-semibold text-slate-800">{booking.customerName || 'Not available'}</p>
-                      {booking.customerPhone && <p className="mt-0.5 text-slate-500">{booking.customerPhone}</p>}
+                      <p className="font-semibold text-[#263431]">{booking.customerName || 'Not available'}</p>
+                      {booking.customerPhone && <p className="mt-0.5 text-[#78857F]">{booking.customerPhone}</p>}
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-slate-700">{booking.serviceType}</td>
-                    <td className="px-4 py-3 text-xs text-slate-700">{booking.crewName || 'Not assigned'}</td>
+                    <td className="px-4 py-3 text-xs font-medium text-[#263431]">{booking.serviceType}</td>
+                    <td className="px-4 py-3 text-xs text-[#263431]">{booking.crewName || 'Not assigned'}</td>
                     <td className="px-4 py-3"><BookingStatusBadge status={booking.status} /></td>
-                    <td className="px-4 py-3 text-xs font-semibold text-slate-800">{booking.fare == null ? '—' : formatCurrency(booking.fare)}</td>
-                    <td className="px-4 py-3 text-xs text-slate-600">{formatDateTime(booking.createdAt || '')}</td>
+                    <td className="px-4 py-3 text-xs font-semibold text-[#2A2720]">{booking.fare == null ? '—' : formatCurrency(booking.fare)}</td>
+                    <td className="px-4 py-3 text-xs text-[#78857F]">{formatDateTime(booking.createdAt || '')}</td>
                     <td className="px-4 py-3">
-                      <button type="button" onClick={() => setSelectedBookingId(booking.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                      <button type="button" onClick={() => setSelectedBookingId(booking.id)} className="inline-flex items-center gap-1.5 rounded-lg border border-[#A3B197]/50 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] transition-colors">
                         <Eye className="h-3.5 w-3.5" /> Inspect
                       </button>
                     </td>
@@ -447,15 +447,15 @@ function BookingsContent() {
         )}
 
         {!query.isLoading && !query.isError && response.totalPages > 1 && (
-          <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-            <p className="text-xs text-slate-500">
+          <div className="flex items-center justify-between border-t border-[#A3B197]/30 px-4 py-3">
+            <p className="text-xs text-[#78857F]">
               Page {response.page} of {response.totalPages} · {response.total} bookings
             </p>
             <div className="flex items-center gap-2">
-              <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-40">
+              <button type="button" disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-lg border border-[#A3B197]/50 bg-white p-2 text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40">
                 <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <button type="button" disabled={page >= response.totalPages} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-slate-200 p-2 text-slate-600 disabled:opacity-40">
+              <button type="button" disabled={page >= response.totalPages} onClick={() => setPage((current) => current + 1)} className="rounded-lg border border-[#A3B197]/50 bg-white p-2 text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40">
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>

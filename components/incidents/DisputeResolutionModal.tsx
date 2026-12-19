@@ -165,25 +165,25 @@ export function DisputeResolutionModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101817]/60 backdrop-blur-sm animate-in fade-in duration-150"
     >
-      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#A3B197]/50 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#CAEDE6]/60 bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#A3B197]/35 bg-[#EAF2EF]">
           <div className="flex items-center gap-2.5">
             <div
               className={`h-9 w-9 rounded-xl flex items-center justify-center shadow-sm ${
-                isResolve ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'
+                isResolve ? 'bg-[#23865A] text-white' : 'bg-[#2A2720] text-[#D5E24A]'
               }`}
             >
               {isResolve ? <CheckCircle2 className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
             </div>
             <div>
-              <h3 className={`${microgrammaBold.className} text-sm font-bold text-slate-900 tracking-wide`}>
+              <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720] tracking-wide`}>
                 {isResolve ? 'Adjudicate & Resolve Dispute' : 'Dismiss Incident Complaint'}
               </h3>
-              <p className="text-[11px] text-slate-500">
-                Booking: <span className="font-mono text-slate-700">{incident.bookingCode || incident.id}</span> · Category:{' '}
+              <p className="text-[11px] text-[#78857F]">
+                Booking: <span className="font-mono text-[#263431]">{incident.bookingCode || incident.id}</span> · Category:{' '}
                 {incident.type ? formatIncidentTypeLabel(incident.type) : 'Incident'}
               </p>
             </div>
@@ -191,7 +191,7 @@ export function DisputeResolutionModal({
           <button
             onClick={handleClose}
             disabled={isPending}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition-colors disabled:opacity-40"
+            className="p-1.5 rounded-lg text-[#78857F] hover:text-[#2A2720] hover:bg-white transition-colors disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -204,34 +204,34 @@ export function DisputeResolutionModal({
               <div
                 className={`h-12 w-12 rounded-full flex items-center justify-center mx-auto border ${
                   isResolve
-                    ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
-                    : 'bg-slate-100 text-slate-700 border-slate-300'
+                    ? 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30'
+                    : 'bg-[#EAF2EF] text-[#263431] border-[#A3B197]'
                 }`}
               >
                 {isResolve ? <CheckCircle2 className="h-6 w-6" /> : <XCircle className="h-6 w-6" />}
               </div>
               <div className="space-y-1">
-                <h4 className={`${microgrammaBold.className} text-base font-bold text-slate-900`}>
+                <h4 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
                   {isResolve ? 'Incident Formally Resolved' : 'Incident Dismissed'}
                 </h4>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                <p className="text-xs text-[#78857F] max-w-sm mx-auto">
                   The case status has been updated in the backend Quality Loop registry.
                 </p>
               </div>
 
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/70 text-left space-y-2 text-xs">
+              <div className="bg-[#EAF2EF]/70 rounded-xl p-4 border border-[#A3B197]/40 text-left space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Finding Category:</span>
-                  <span className="font-semibold text-slate-800">{successResult.findingLabel}</span>
+                  <span className="text-[#78857F]">Finding Category:</span>
+                  <span className="font-semibold text-[#263431]">{successResult.findingLabel}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">New Status:</span>
-                  <span className="font-bold text-slate-800">{successResult.status}</span>
+                  <span className="text-[#78857F]">New Status:</span>
+                  <span className="font-bold text-[#263431]">{successResult.status}</span>
                 </div>
                 {successResult.resolvedAt && (
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Timestamp:</span>
-                    <span className="font-mono text-slate-600">{successResult.resolvedAt}</span>
+                    <span className="text-[#78857F]">Timestamp:</span>
+                    <span className="font-mono text-[#78857F]">{successResult.resolvedAt}</span>
                   </div>
                 )}
               </div>
@@ -239,7 +239,7 @@ export function DisputeResolutionModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-full py-2.5 rounded-lg bg-[#074139] hover:bg-[#0a5e52] text-white text-xs font-bold transition-all shadow-sm"
+                className="w-full py-2.5 rounded-lg bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] text-xs font-bold transition-all shadow-sm"
               >
                 Done
               </button>
@@ -248,8 +248,8 @@ export function DisputeResolutionModal({
             <form onSubmit={handleSubmit} className="space-y-4">
               {/* Finding Selection */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 block">
-                  Adjudication Finding <span className="text-red-500">*</span>
+                <label className="text-xs font-bold text-[#263431] block">
+                  Adjudication Finding <span className="text-[#D94B45]">*</span>
                 </label>
                 <div className="space-y-2">
                   {activeFindings.map((f) => (
@@ -257,8 +257,8 @@ export function DisputeResolutionModal({
                       key={f.value}
                       className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer transition-all ${
                         finding === f.value
-                          ? 'border-[#074139] bg-[#074139]/5 text-slate-900 ring-1 ring-[#074139]/20'
-                          : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                          ? 'border-[#2A2720] bg-[#EAF2EF] text-[#263431] ring-1 ring-[#D5E24A]'
+                          : 'border-[#A3B197]/50 bg-white hover:bg-[#EAF2EF]/50 text-[#263431]'
                       }`}
                     >
                       <input
@@ -267,11 +267,11 @@ export function DisputeResolutionModal({
                         value={f.value}
                         checked={finding === f.value}
                         onChange={() => setFinding(f.value)}
-                        className="mt-0.5 text-[#074139] focus:ring-[#074139]"
+                        className="mt-0.5 accent-[#2A2720]"
                       />
                       <div className="space-y-0.5">
-                        <span className="font-bold block text-slate-900">{f.label}</span>
-                        <span className="text-[11px] text-slate-500 block leading-tight">{f.desc}</span>
+                        <span className="font-bold block text-[#2A2720]">{f.label}</span>
+                        <span className="text-[11px] text-[#78857F] block leading-tight">{f.desc}</span>
                       </div>
                     </label>
                   ))}
@@ -281,10 +281,10 @@ export function DisputeResolutionModal({
               {/* Admin Notes Textarea (Matches backend ResolveIncidentDto.adminNotes) */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700">
-                    Audit Notes & Actions Taken <span className="text-red-500">*</span>
+                  <label className="text-xs font-bold text-[#263431]">
+                    Audit Notes & Actions Taken <span className="text-[#D94B45]">*</span>
                   </label>
-                  <span className="text-[10px] text-slate-400 font-mono">
+                  <span className="text-[10px] text-[#78857F] font-mono">
                     {adminNotes.length} / 2000
                   </span>
                 </div>
@@ -299,27 +299,27 @@ export function DisputeResolutionModal({
                       ? 'Specify findings, warning communicated, customer compensation, or retraining assigned…'
                       : 'State clear objective reasons why this incident is unfounded or duplicate…'
                   }
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-lg outline-none focus:bg-white focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-all font-sans"
+                  className="w-full px-3 py-2 text-xs bg-[#EAF2EF]/50 border border-[#A3B197]/60 rounded-lg outline-none focus:bg-white focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40 transition-all font-sans text-[#263431] placeholder:text-[#78857F]"
                 />
-                <span className="text-[10px] text-slate-400 block">
+                <span className="text-[10px] text-[#78857F] block">
                   Permanent audit record. Minimum 5 characters required by backend.
                 </span>
               </div>
 
               {errorMessage && (
-                <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                <div className="flex items-start gap-2 p-3 bg-[#D94B45]/10 border border-[#D94B45]/30 rounded-lg text-xs text-[#C03D37]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#D94B45]" />
                   <p>{errorMessage}</p>
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#A3B197]/30">
                 <button
                   type="button"
                   onClick={handleClose}
                   disabled={isPending}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] rounded-lg transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -327,7 +327,7 @@ export function DisputeResolutionModal({
                   type="submit"
                   disabled={isPending || adminNotes.trim().length < 5}
                   className={`px-4 py-2 text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
-                    isResolve ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-slate-700 hover:bg-slate-800'
+                    isResolve ? 'bg-[#23865A] hover:bg-[#1C6D49]' : 'bg-[#2A2720] hover:bg-[#1B1915]'
                   }`}
                 >
                   {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

@@ -15,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${microgrammaBold.variable}`}>
-      <body className="font-sans antialiased bg-[#FAFBFC] min-h-screen">
+      <body className="font-sans antialiased bg-[#D0DDD4] text-[#263431] min-h-screen">
         <QueryProvider>{children}</QueryProvider>
       </body>
     </html>

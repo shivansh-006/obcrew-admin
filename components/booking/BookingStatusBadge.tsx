@@ -1,12 +1,12 @@
 import { BookingStatus } from '@/types/bookings';
 
 const STATUS_STYLES: Record<BookingStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-  ACCEPTED: 'bg-blue-50 text-blue-700 border-blue-200',
-  ARRIVED: 'bg-cyan-50 text-cyan-700 border-cyan-200',
-  IN_PROGRESS: 'bg-violet-50 text-violet-700 border-violet-200',
-  COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  CANCELLED: 'bg-red-50 text-red-700 border-red-200',
+  PENDING: 'bg-[#E99A35]/15 text-[#B57018] border-[#E99A35]/35',
+  ACCEPTED: 'bg-[#EAF2EF] text-[#263431] border-[#A3B197]/60',
+  ARRIVED: 'bg-[#D0DDD4]/70 text-[#2A2720] border-[#A3B197]',
+  IN_PROGRESS: 'bg-[#101817] text-[#D5E24A] border-[#101817]',
+  COMPLETED: 'bg-[#23865A]/12 text-[#23865A] border-[#23865A]/30',
+  CANCELLED: 'bg-[#D94B45]/12 text-[#D94B45] border-[#D94B45]/30',
 };
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
@@ -16,8 +16,8 @@ export function BookingStatusBadge({ status }: { status: BookingStatus }) {
     >
       {status === 'IN_PROGRESS' && (
         <span className="relative flex h-2 w-2" aria-hidden="true">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-violet-400 opacity-75" />
-          <span className="relative inline-flex h-2 w-2 rounded-full bg-violet-600" />
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D5E24A] opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-[#D5E24A]" />
         </span>
       )}
       {status.replace('_', ' ')}

@@ -86,15 +86,15 @@ export function InviteDriverModal({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#CAEDE6]/60 bg-white p-6 shadow-2xl focus:outline-none">
-          <div className="flex items-start justify-between gap-4 border-b border-[#CAEDE6]/60 pb-4">
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-[#101817]/55 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-[#A3B197]/50 bg-white p-6 shadow-2xl focus:outline-none">
+          <div className="flex items-start justify-between gap-4 border-b border-[#A3B197]/35 pb-4">
             <div>
-              <Dialog.Title className={`${microgrammaBold.className} text-sm font-bold text-gray-900`}>
+              <Dialog.Title className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720]`}>
                 Link Driver to Agency Fleet
               </Dialog.Title>
-              <Dialog.Description className="mt-0.5 text-xs text-slate-500">
-                Target Agency: <span className="font-semibold text-slate-800">{agencyName}</span>
+              <Dialog.Description className="mt-0.5 text-xs text-[#78857F]">
+                Target Agency: <span className="font-semibold text-[#263431]">{agencyName}</span>
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -102,7 +102,7 @@ export function InviteDriverModal({
                 type="button"
                 disabled={isSubmitting}
                 aria-label="Close invite dialog"
-                className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50 transition-colors"
+                className="rounded-md p-1.5 text-[#78857F] hover:bg-[#EAF2EF] hover:text-[#2A2720] disabled:opacity-50 transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -111,8 +111,8 @@ export function InviteDriverModal({
 
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
             <div>
-              <label htmlFor="driver-phone" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Driver / Mechanic Mobile Number <span className="text-red-500">*</span>
+              <label htmlFor="driver-phone" className="mb-1.5 block text-xs font-semibold text-[#263431]">
+                Driver / Mechanic Mobile Number <span className="text-[#D94B45]">*</span>
               </label>
               <input
                 id="driver-phone"
@@ -125,9 +125,9 @@ export function InviteDriverModal({
                   if (inviteMutation.isError) inviteMutation.reset();
                 }}
                 placeholder="+919876543210"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-xs font-mono outline-none transition-colors focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/15"
+                className="w-full rounded-lg border border-[#A3B197]/60 bg-white px-3 py-2 text-xs font-mono text-[#263431] placeholder:text-[#78857F] outline-none transition-colors focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
               />
-              <p className={`mt-1.5 text-[11px] ${cleanPhone.length > 3 && !isPhoneValid ? 'text-red-600' : 'text-slate-400'}`}>
+              <p className={`mt-1.5 text-[11px] ${cleanPhone.length > 3 && !isPhoneValid ? 'text-[#D94B45]' : 'text-[#78857F]'}`}>
                 {cleanPhone.length > 3 && !isPhoneValid
                   ? 'Must include country code, e.g. +919876543210 (10–15 digits).'
                   : 'Backend contract requires international E.164 format.'}
@@ -138,14 +138,14 @@ export function InviteDriverModal({
               <div
                 className={`flex items-start gap-2.5 rounded-xl border p-3 text-xs ${
                   isPermissionError
-                    ? 'border-amber-200 bg-amber-50 text-amber-900'
-                    : 'border-red-200 bg-red-50 text-red-700'
+                    ? 'border-[#E99A35]/35 bg-[#E99A35]/12 text-[#B57018]'
+                    : 'border-[#D94B45]/30 bg-[#D94B45]/10 text-[#C03D37]'
                 }`}
               >
                 {isPermissionError ? (
-                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#B57018]" />
                 ) : (
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D94B45]" />
                 )}
                 <div className="space-y-0.5">
                   <p className="font-bold">{isPermissionError ? 'Backend Role Guard' : 'Invitation Rejected'}</p>
@@ -154,12 +154,12 @@ export function InviteDriverModal({
               </div>
             )}
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+            <div className="flex justify-end gap-2 border-t border-[#A3B197]/30 pt-4">
               <Dialog.Close asChild>
                 <button
                   type="button"
                   disabled={isSubmitting}
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                  className="rounded-lg border border-[#A3B197]/50 bg-white px-3.5 py-2 text-xs font-semibold text-[#263431] transition-colors hover:bg-[#EAF2EF] disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -167,7 +167,7 @@ export function InviteDriverModal({
               <button
                 type="submit"
                 disabled={isSubmitting || !isPhoneValid}
-                className="flex items-center gap-1.5 rounded-lg bg-[#074139] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#0a5e52] disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-[#D5E24A] px-4 py-2 text-xs font-bold text-[#2A2720] shadow-sm transition-colors hover:bg-[#C6D43B] disabled:opacity-50"
               >
                 {isSubmitting && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />}
                 Send Link Request

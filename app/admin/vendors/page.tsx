@@ -150,10 +150,10 @@ export default function VendorsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className={`${microgrammaBold.className} text-xl font-bold text-slate-900 tracking-wide`}>
+          <h1 className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720] tracking-wide`}>
             Vendor Fleet Agencies
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[#78857F] mt-1">
             Review corporate fleet agency KYC registrations, verify documents, and inspect fleet rosters.
           </p>
         </div>
@@ -162,7 +162,7 @@ export default function VendorsPage() {
             type="button"
             onClick={() => refetch()}
             disabled={isLoading || isFetching}
-            className="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            className="px-3 py-2 rounded-lg bg-white border border-[#A3B197]/50 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] flex items-center gap-1.5 transition-colors disabled:opacity-50"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
             Refresh
@@ -198,24 +198,24 @@ export default function VendorsPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="p-4 bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="p-4 bg-white rounded-2xl border border-[#A3B197]/45 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#78857F]" />
           <input
             type="text"
             placeholder="Search agency, contact, GSTIN..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border border-gray-200 rounded-xl outline-none focus:border-[#074139] focus:ring-1 focus:ring-[#074139]/20 transition-all font-sans"
+            className="w-full pl-9 pr-3 py-1.5 text-xs bg-[#EAF2EF]/70 border border-[#A3B197]/60 text-[#263431] placeholder:text-[#78857F] rounded-xl outline-none focus:bg-white focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40 transition-all font-sans"
           />
         </div>
 
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <label className="text-xs text-gray-600 font-medium whitespace-nowrap">Filter Status:</label>
+          <label className="text-xs text-[#78857F] font-medium whitespace-nowrap">Filter Status:</label>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs font-semibold bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 outline-none focus:border-[#074139]"
+            className="text-xs font-semibold bg-[#EAF2EF]/70 text-[#263431] border border-[#A3B197]/60 rounded-xl px-2.5 py-1.5 outline-none focus:bg-white focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING_VERIFICATION">Pending Verification</option>
@@ -227,36 +227,36 @@ export default function VendorsPage() {
       </div>
 
       {/* Content Area */}
-      <div className="rounded-2xl border border-[#CAEDE6]/60 bg-white shadow-xs overflow-hidden">
+      <div className="rounded-2xl border border-[#A3B197]/45 bg-white shadow-xs overflow-hidden">
         {isLoading ? (
           <div className="py-16 flex flex-col items-center justify-center text-center">
-            <div className="h-8 w-8 border-2 border-[#074139] border-t-transparent rounded-full animate-spin" />
-            <p className="mt-3 text-xs text-slate-500 font-medium">Loading vendor agencies from backend…</p>
+            <div className="h-8 w-8 border-2 border-[#2A2720] border-t-[#D5E24A] rounded-full animate-spin" />
+            <p className="mt-3 text-xs text-[#78857F] font-medium">Loading vendor agencies from backend…</p>
           </div>
         ) : isError ? (
           <div className="py-16 flex flex-col items-center justify-center text-center px-6">
-            <div className="h-10 w-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+            <div className="h-10 w-10 rounded-xl bg-[#D94B45]/12 text-[#D94B45] flex items-center justify-center">
               <AlertTriangle className="h-5 w-5" />
             </div>
-            <p className="mt-3 text-sm font-bold text-slate-800">Unable to load vendor agencies</p>
-            <p className="mt-1 text-xs text-slate-500 max-w-md">
+            <p className="mt-3 text-sm font-bold text-[#2A2720]">Unable to load vendor agencies</p>
+            <p className="mt-1 text-xs text-[#78857F] max-w-md">
               {error instanceof Error ? error.message : 'Please check your network and admin permissions.'}
             </p>
             <button
               type="button"
               onClick={() => refetch()}
-              className="mt-4 px-3.5 py-1.5 rounded-lg bg-[#074139] text-white text-xs font-bold hover:bg-[#0a5e52] transition-colors"
+              className="mt-4 px-3.5 py-1.5 rounded-lg bg-[#D5E24A] text-[#2A2720] text-xs font-bold hover:bg-[#C6D43B] transition-colors"
             >
               Retry
             </button>
           </div>
         ) : filteredVendors.length === 0 ? (
           <div className="py-16 flex flex-col items-center text-center px-6">
-            <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center">
+            <div className="h-10 w-10 rounded-xl bg-[#EAF2EF] text-[#839D92] flex items-center justify-center">
               <Building2 className="h-5 w-5" />
             </div>
-            <p className="mt-3 text-sm font-bold text-slate-800">No vendor agencies found</p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-3 text-sm font-bold text-[#2A2720]">No vendor agencies found</p>
+            <p className="mt-1 text-xs text-[#78857F]">
               {searchTerm || statusFilter !== 'ALL'
                 ? 'No agencies match your current search and filter criteria.'
                 : 'Pending vendor registrations will appear here when submitted.'}
@@ -274,24 +274,24 @@ export default function VendorsPage() {
                   duration: 0.2,
                   delay: shouldReduceMotion ? 0 : Math.min(index * 0.04, 0.2),
                 }}
-                className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-4 hover:border-slate-300 transition-all"
+                className="p-5 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm space-y-4 hover:border-[#2A2720]/40 transition-all"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h2 className={`${microgrammaBold.className} text-sm font-bold text-slate-900 truncate`}>
+                    <h2 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720] truncate`}>
                       {vendor.agencyName}
                     </h2>
                     {vendor.contactPerson !== '—' && (
-                      <p className="text-xs text-slate-500 mt-1">Contact: {vendor.contactPerson}</p>
+                      <p className="text-xs text-[#78857F] mt-1">Contact: {vendor.contactPerson}</p>
                     )}
                   </div>
                   <span
                     className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
                       vendor.status === 'APPROVED'
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        ? 'bg-[#23865A]/12 text-[#23865A] border border-[#23865A]/30'
                         : vendor.status === 'REJECTED' || vendor.status === 'SUSPENDED'
-                        ? 'bg-red-50 text-red-700 border border-red-200'
-                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        ? 'bg-[#D94B45]/12 text-[#D94B45] border border-[#D94B45]/30'
+                        : 'bg-[#E99A35]/15 text-[#B57018] border border-[#E99A35]/35'
                     }`}
                   >
                     {STATUS_LABELS[vendor.status] || vendor.status}
@@ -300,46 +300,46 @@ export default function VendorsPage() {
 
                 <div className="space-y-1.5 text-xs">
                   {vendor.email !== '—' && (
-                    <div className="flex items-center gap-2 text-slate-600">
-                      <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-[#263431]">
+                      <Mail className="h-3.5 w-3.5 text-[#78857F] shrink-0" />
                       <span className="truncate">{vendor.email}</span>
                     </div>
                   )}
                   {vendor.phone !== '—' && (
-                    <div className="flex items-center gap-2 text-slate-600">
-                      <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-[#263431]">
+                      <Phone className="h-3.5 w-3.5 text-[#78857F] shrink-0" />
                       <span>{vendor.phone}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-lg">
+                <div className="grid grid-cols-2 gap-3 p-3 bg-[#EAF2EF]/70 rounded-lg border border-[#A3B197]/30">
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">GSTIN / Tax ID</span>
-                    <span className="font-mono text-xs text-slate-800 font-medium">{vendor.gstin}</span>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">PAN: {vendor.panNumber}</span>
+                    <span className="text-[#78857F] block text-[10px] uppercase font-semibold">GSTIN / Tax ID</span>
+                    <span className="font-mono text-xs text-[#2A2720] font-medium">{vendor.gstin}</span>
+                    <span className="text-[10px] text-[#78857F] block mt-0.5">PAN: {vendor.panNumber}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-semibold">Fleet Workforce</span>
+                    <span className="text-[#78857F] block text-[10px] uppercase font-semibold">Fleet Workforce</span>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      <Users className="h-3.5 w-3.5 text-slate-500" />
-                      <span className="font-bold text-xs text-slate-800">
+                      <Users className="h-3.5 w-3.5 text-[#78857F]" />
+                      <span className="font-bold text-xs text-[#2A2720]">
                         {vendor.driversCount} Drivers / Mechanics
                       </span>
                     </div>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">
+                    <span className="text-[10px] text-[#78857F] block mt-0.5">
                       {vendor.documentsCount} KYC doc(s)
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-                  <span className="text-[11px] text-slate-500 font-medium">
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#A3B197]/25">
+                  <span className="text-[11px] text-[#78857F] font-medium">
                     {vendor.commissionTier}
                   </span>
                   <Link
                     href={`/admin/vendors/${encodeURIComponent(vendor.id)}`}
-                    className="text-xs font-bold text-[#074139] hover:underline inline-flex items-center gap-1"
+                    className="text-xs font-bold text-[#23865A] hover:underline inline-flex items-center gap-1"
                   >
                     View agency profile →
                   </Link>

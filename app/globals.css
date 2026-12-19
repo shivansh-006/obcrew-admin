@@ -26,14 +26,31 @@ html {
 }
 
 :root {
-  --background: 0 0% 100%;
-  --foreground: 174 81% 14%;
-  --primary: 174 81% 14%; /* #074139 Deep Forest Teal */
-  --primary-foreground: 0 0% 100%;
-  --secondary: 168 47% 93%; /* #E6F5F2 Mint Light */
-  --secondary-foreground: 174 81% 14%;
-  --accent: #A2F1DF;
-  --border: 168 25% 90%;
+  --ob-lime: #D5E24A;
+  --ob-lime-hover: #C6D43B;
+  --ob-charcoal: #2A2720;
+  --ob-charcoal-hover: #1B1915;
+  --ob-canvas: #D0DDD4;
+  --ob-surface: #FFFFFF;
+  --ob-surface-tint: #EAF2EF;
+  --ob-sage: #839D92;
+  --ob-ink: #263431;
+  --ob-muted: #78857F;
+  --ob-border: #A3B197;
+  --ob-success: #23865A;
+  --ob-warning: #E99A35;
+  --ob-warning-text: #B57018;
+  --ob-error: #D94B45;
+  --ob-dark: #101817;
+
+  --background: 138 16% 84%;
+  --foreground: 167 16% 17%;
+  --primary: 65 73% 59%;
+  --primary-foreground: 42 14% 15%;
+  --secondary: 158 26% 93%;
+  --secondary-foreground: 167 16% 17%;
+  --accent: #D5E24A;
+  --border: 92 14% 64%;
   --font-geist-sans: 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-michroma: 'Microgramma Bold', 'Michroma', sans-serif;
   --font-microgramma: 'Microgramma Bold', var(--font-microgramma), 'Michroma', sans-serif;
@@ -42,11 +59,16 @@ html {
 
 @layer base {
   body {
-    background-color: #FAFBFC;
-    color: #111827;
+    background-color: #D0DDD4;
+    color: #263431;
     font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #D5E24A;
+    outline-offset: 2px;
   }
 }
 
@@ -72,27 +94,28 @@ html {
 /* ObCrew / ObPark Shared Design Utilities */
 .bg-obcrew-primary,
 .bg-obpark-primary {
-  background-color: #074139 !important;
+  background-color: #D5E24A !important;
+  color: #2A2720 !important;
 }
 .text-obcrew-primary,
 .text-obpark-primary {
-  color: #074139 !important;
+  color: #2A2720 !important;
 }
 .border-obcrew-primary,
 .border-obpark-primary {
-  border-color: #074139 !important;
+  border-color: #A3B197 !important;
 }
 .bg-obcrew-mint,
 .bg-obpark-mint {
-  background-color: #E6F5F2 !important;
+  background-color: #EAF2EF !important;
 }
 .border-obcrew-mint,
 .border-obpark-mint {
-  border-color: #CAEDE6 !important;
+  border-color: #A3B197 !important;
 }
 .text-obcrew-mint,
 .text-obpark-mint {
-  color: #074139 !important;
+  color: #263431 !important;
 }
 
 /* Custom scrollbar matching ObPark Admin */
@@ -104,9 +127,9 @@ html {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(7, 65, 57, 0.2);
+  background: rgba(163, 177, 151, 0.45);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(7, 65, 57, 0.4);
+  background: rgba(42, 39, 32, 0.55);
 }

@@ -166,20 +166,20 @@ export function PayoutConfirmationModal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101817]/60 backdrop-blur-sm animate-in fade-in duration-150"
     >
-      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#CAEDE6]/60 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
+      <div className="relative w-full max-w-lg bg-white rounded-2xl border border-[#A3B197]/50 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#CAEDE6]/60 bg-white">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#A3B197]/35 bg-[#EAF2EF]">
           <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#074139] text-[#95D0CC] flex items-center justify-center shadow-xs">
+            <div className="h-9 w-9 rounded-xl bg-[#101817] text-[#D5E24A] flex items-center justify-center shadow-xs">
               {isCrew ? <UserCheck className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
             </div>
             <div>
-              <h3 className={`${microgrammaBold.className} text-sm font-bold text-gray-900 tracking-wide`}>
+              <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#2A2720] tracking-wide`}>
                 Record External Disbursal
               </h3>
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[11px] text-[#78857F]">
                 {isCrew ? 'Crew Payout Ledger Record' : 'Fleet Agency Retainer Settlement Record'}
               </p>
             </div>
@@ -187,7 +187,7 @@ export function PayoutConfirmationModal({
           <button
             onClick={handleClose}
             disabled={isPending}
-            className="p-1.5 rounded-xl text-gray-400 hover:text-gray-700 hover:bg-[#E6F5F2]/40 transition-colors disabled:opacity-40"
+            className="p-1.5 rounded-xl text-[#78857F] hover:text-[#2A2720] hover:bg-white transition-colors disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
@@ -197,45 +197,45 @@ export function PayoutConfirmationModal({
         <div className="p-6 space-y-5">
           {successResult ? (
             <div className="space-y-4 py-2 text-center animate-in fade-in duration-200">
-              <div className="h-12 w-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+              <div className="h-12 w-12 rounded-full bg-[#23865A]/12 text-[#23865A] flex items-center justify-center mx-auto border border-[#23865A]/30">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <div className="space-y-1">
-                <h4 className={`${microgrammaBold.className} text-base font-bold text-slate-900`}>
+                <h4 className={`${microgrammaBold.className} text-base font-bold text-[#2A2720]`}>
                   Payout Successfully Recorded!
                 </h4>
-                <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                <p className="text-xs text-[#78857F] max-w-xs mx-auto">
                   Earnings have been settled in the backend audit ledger.
                 </p>
               </div>
 
-              <div className="bg-slate-50 rounded-xl p-4 border border-slate-200/70 text-left space-y-2 text-xs">
+              <div className="bg-[#EAF2EF]/70 rounded-xl p-4 border border-[#A3B197]/40 text-left space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Payee:</span>
-                  <span className="font-semibold text-slate-800">{recipient.name}</span>
+                  <span className="text-[#78857F]">Payee:</span>
+                  <span className="font-semibold text-[#263431]">{recipient.name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Amount Settled:</span>
-                  <span className="font-bold text-emerald-700">
+                  <span className="text-[#78857F]">Amount Settled:</span>
+                  <span className="font-bold text-[#23865A]">
                     {formatCurrency(successResult.amountPaid)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Payout Record ID:</span>
-                  <span className="font-mono text-[10px] text-slate-700 truncate max-w-[200px]">
+                  <span className="text-[#78857F]">Payout Record ID:</span>
+                  <span className="font-mono text-[10px] text-[#263431] truncate max-w-[200px]">
                     {successResult.payoutRecordId}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500">Bank Reference / UTR:</span>
-                  <span className="font-mono text-slate-700">{referenceNote}</span>
+                  <span className="text-[#78857F]">Bank Reference / UTR:</span>
+                  <span className="font-mono text-[#263431]">{referenceNote}</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={handleClose}
-                className="w-full py-2.5 rounded-lg bg-[#074139] hover:bg-[#0a5e52] text-white text-xs font-bold transition-all shadow-sm"
+                className="w-full py-2.5 rounded-lg bg-[#D5E24A] hover:bg-[#C6D43B] text-[#2A2720] text-xs font-bold transition-all shadow-sm"
               >
                 Done
               </button>
@@ -243,42 +243,42 @@ export function PayoutConfirmationModal({
           ) : (
             <form onSubmit={handleConfirmPayout} className="space-y-4">
               {/* Critical Legal Disclaimer */}
-              <div className="p-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-xs">
-                <p className="font-bold">Manual Payout Record Audit</p>
-                <p className="text-[11px] text-blue-800 mt-0.5 leading-relaxed">
+              <div className="p-3 rounded-lg bg-[#EAF2EF] border border-[#A3B197]/60 text-[#263431] text-xs">
+                <p className="font-bold text-[#2A2720]">Manual Payout Record Audit</p>
+                <p className="text-[11px] text-[#78857F] mt-0.5 leading-relaxed">
                   This action records an externally completed transaction (Bank NEFT/RTGS or UPI). It does <strong>not</strong> initiate an automatic banking disbarment or money transfer.
                 </p>
               </div>
 
               {/* Recipient Details Card */}
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+              <div className="p-4 rounded-xl bg-[#EAF2EF]/60 border border-[#A3B197]/45 space-y-2.5">
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-[#78857F] uppercase tracking-wider block">
                       Payee Information
                     </span>
-                    <p className="text-sm font-bold text-slate-900 mt-0.5">{recipient.name}</p>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-sm font-bold text-[#2A2720] mt-0.5">{recipient.name}</p>
+                    <p className="text-xs text-[#78857F]">
                       Bank A/C: {recipient.bankAccountMasked || 'Not provided'}
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                    <span className="text-[10px] font-bold text-[#78857F] uppercase tracking-wider block">
                       Net Payable
                     </span>
-                    <span className="text-lg font-bold text-emerald-700 block mt-0.5">
+                    <span className="text-lg font-bold text-[#23865A] block mt-0.5">
                       {formatCurrency(recipient.pendingAmount)}
                     </span>
                     {recipient.pendingJobsCount !== undefined && (
-                      <span className="text-[10px] text-slate-400">
+                      <span className="text-[10px] text-[#78857F]">
                         {recipient.pendingJobsCount} pending job(s)
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 pt-1 text-[11px] text-slate-500 border-t border-slate-200/60">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <div className="flex items-center gap-1.5 pt-1 text-[11px] text-[#78857F] border-t border-[#A3B197]/35">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#23865A] shrink-0" />
                   <span>
                     Backend Endpoint: {isCrew ? 'POST /admin/crew/:id/mark-paid' : 'POST /vendor/wallet/admin/settle/:id'}
                   </span>
@@ -287,11 +287,11 @@ export function PayoutConfirmationModal({
 
               {/* Role Authorization Alert */}
               {!isCurrentActionAuthorized && (
-                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-start gap-2">
-                  <Lock className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="p-3 rounded-lg bg-[#E99A35]/12 border border-[#E99A35]/35 text-[#B57018] text-xs flex items-start gap-2">
+                  <Lock className="h-4 w-4 text-[#B57018] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">Authorization Restriction</p>
-                    <p className="text-[11px] text-amber-700 mt-0.5">
+                    <p className="text-[11px] text-[#B57018] mt-0.5">
                       {isCrew
                         ? 'Crew payouts require ADMIN_OBCREW or SUPER_ADMIN_OBCREW role.'
                         : 'Vendor settlements require ADMIN_OBPARK or SUPER_ADMIN_OBPARK role.'}
@@ -302,9 +302,9 @@ export function PayoutConfirmationModal({
 
               {/* Bank Reference Note (Required) */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 flex items-center justify-between">
-                  <span>Bank UTR / UPI Transaction Reference <span className="text-red-500">*</span></span>
-                  <span className="text-[10px] text-slate-400 font-normal">Audit requirement</span>
+                <label className="text-xs font-bold text-[#263431] flex items-center justify-between">
+                  <span>Bank UTR / UPI Transaction Reference <span className="text-[#D94B45]">*</span></span>
+                  <span className="text-[10px] text-[#78857F] font-normal">Audit requirement</span>
                 </label>
                 <input
                   type="text"
@@ -312,7 +312,7 @@ export function PayoutConfirmationModal({
                   placeholder="e.g. NEFT-AXIS-982341203 or UPI-REF-123456"
                   value={referenceNote}
                   onChange={(e) => setReferenceNote(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-[#074139] focus:ring-2 focus:ring-[#074139]/10 transition-all font-mono"
+                  className="w-full px-3 py-2 text-xs bg-white border border-[#A3B197]/60 text-[#263431] placeholder:text-[#78857F] rounded-lg outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40 transition-all font-mono"
                 />
               </div>
 
@@ -320,53 +320,53 @@ export function PayoutConfirmationModal({
               {isCrew && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-600 block">
-                      Period Start <span className="text-red-500">*</span>
+                    <label className="text-[11px] font-semibold text-[#263431] block">
+                      Period Start <span className="text-[#D94B45]">*</span>
                     </label>
                     <input
                       type="date"
                       required
                       value={periodStart}
                       onChange={(e) => setPeriodStart(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-[#074139]"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#A3B197]/60 text-[#263431] rounded-lg outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-600 block">
-                      Period End <span className="text-red-500">*</span>
+                    <label className="text-[11px] font-semibold text-[#263431] block">
+                      Period End <span className="text-[#D94B45]">*</span>
                     </label>
                     <input
                       type="date"
                       required
                       value={periodEnd}
                       onChange={(e) => setPeriodEnd(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-[#074139]"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#A3B197]/60 text-[#263431] rounded-lg outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
                     />
                   </div>
                 </div>
               )}
 
               {errorMessage && (
-                <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-700">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                <div className="flex items-start gap-2 p-3 bg-[#D94B45]/10 border border-[#D94B45]/30 rounded-lg text-xs text-[#C03D37]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#D94B45]" />
                   <p>{errorMessage}</p>
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#A3B197]/30">
                 <button
                   type="button"
                   onClick={handleClose}
                   disabled={isPending}
-                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition-colors disabled:opacity-50"
+                  className="px-4 py-2 text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF] rounded-lg transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isPending || !referenceNote.trim() || !isCurrentActionAuthorized}
-                  className="px-4 py-2 bg-[#074139] hover:bg-[#0a5e52] text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold rounded-lg transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   Record Payout in Ledger

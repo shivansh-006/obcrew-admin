@@ -33,8 +33,8 @@ export function CrewErrorState({
         href={`/login?expired=1&next=${encodeURIComponent(pathname || '/admin/crew')}`}
         className={
           variant === 'inline'
-            ? 'font-semibold underline hover:text-red-800'
-            : 'px-3 py-1.5 rounded-lg bg-[#074139] text-white text-xs font-semibold hover:opacity-90'
+            ? 'font-semibold underline hover:text-[#C03D37]'
+            : 'px-3 py-1.5 rounded-lg bg-[#D5E24A] text-[#2A2720] text-xs font-semibold hover:bg-[#C6D43B]'
         }
       >
         Sign in again
@@ -48,7 +48,7 @@ export function CrewErrorState({
       action = (
         <Link
           href="/admin/crew"
-          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF]"
         >
           Back to crew list
         </Link>
@@ -58,7 +58,7 @@ export function CrewErrorState({
     action = (
       <button
         onClick={onRetry}
-        className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#263431] hover:bg-[#EAF2EF]"
       >
         Try again
       </button>
@@ -67,7 +67,7 @@ export function CrewErrorState({
 
   if (variant === 'inline') {
     return (
-      <p className="text-xs text-red-600">
+      <p className="text-xs text-[#D94B45]">
         {message}
         {action && <> {action}</>}
       </p>
@@ -76,7 +76,7 @@ export function CrewErrorState({
 
   return (
     <div className="p-10 flex flex-col items-center gap-3 text-center">
-      <p className="text-xs text-red-600">{message}</p>
+      <p className="text-xs text-[#D94B45]">{message}</p>
       {action}
     </div>
   );

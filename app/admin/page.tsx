@@ -90,7 +90,7 @@ class SectionBoundary extends Component<{ label: string; children: ReactNode }, 
   render() {
     if (this.state.failed) {
       return (
-        <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm text-xs text-red-600">
+        <div className="p-5 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm text-xs text-[#D94B45]">
           {this.props.label} could not be displayed.
         </div>
       );
@@ -183,8 +183,8 @@ export default function DashboardPage() {
       change: liveSubtitle('DRIVER'),
       changeLoading: liveCrewQuery.isPending,
       icon: Users,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-50',
+      color: 'text-[#23865A]',
+      bg: 'bg-[#23865A]/12',
     },
     {
       label: 'Roadside Mechanics',
@@ -197,8 +197,8 @@ export default function DashboardPage() {
       change: liveSubtitle('MECHANIC'),
       changeLoading: liveCrewQuery.isPending,
       icon: MapPin,
-      color: 'text-cyan-600',
-      bg: 'bg-cyan-50',
+      color: 'text-[#2A2720]',
+      bg: 'bg-[#EAF2EF]',
     },
     {
       label: 'Fleet Agencies',
@@ -211,8 +211,8 @@ export default function DashboardPage() {
       change: 'Pending verification',
       changeLoading: false,
       icon: Building2,
-      color: 'text-indigo-600',
-      bg: 'bg-indigo-50',
+      color: 'text-[#263431]',
+      bg: 'bg-[#D0DDD4]/70',
     },
     {
       label: 'Pending Incident Reports',
@@ -225,8 +225,8 @@ export default function DashboardPage() {
       change: 'Requires resolution',
       changeLoading: false,
       icon: AlertTriangle,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
+      color: 'text-[#B57018]',
+      bg: 'bg-[#E99A35]/15',
     },
   ];
 
@@ -238,68 +238,68 @@ export default function DashboardPage() {
       value: billing?.cycleGmv,
       allTime: billing?.totalGmv,
       icon: BarChart3,
-      color: 'text-emerald-600',
-      bg: 'bg-emerald-50',
+      color: 'text-[#23865A]',
+      bg: 'bg-[#23865A]/12',
     },
     {
       label: 'Platform Commission',
       value: billing?.cycleCommission,
       allTime: billing?.allTimePlatformCommission,
       icon: Percent,
-      color: 'text-cyan-600',
-      bg: 'bg-cyan-50',
+      color: 'text-[#2A2720]',
+      bg: 'bg-[#EAF2EF]',
     },
     {
       label: 'Payouts Pending',
       value: sumAmounts(billing?.cycleCrewPayoutsPending, billing?.cycleVendorRetainersPending),
       allTime: sumAmounts(billing?.totalCrewPayoutsPending, billing?.totalVendorRetainersPending),
       icon: Clock,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50',
+      color: 'text-[#B57018]',
+      bg: 'bg-[#E99A35]/15',
     },
     {
       label: 'Payouts Settled',
       value: billing?.cycleSettledPayouts,
       allTime: billing?.totalSettledPayouts,
       icon: CheckCircle2,
-      color: 'text-indigo-600',
-      bg: 'bg-indigo-50',
+      color: 'text-[#23865A]',
+      bg: 'bg-[#23865A]/12',
     },
   ];
 
   return (
     <div className="space-y-6">
       {/* Top Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-[#074139] to-[#0a5e52] text-white shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-[#101817] border border-[#A3B197]/25 text-white shadow-sm">
         <div>
-          <h1 className={`${microgrammaBold.className} text-xl md:text-2xl font-bold tracking-wide`}>
-            OBCREW Command Overview
+          <h1 className={`${microgrammaBold.className} text-xl md:text-2xl font-bold tracking-wide text-white`}>
+            <span className="text-[#D5E24A]">OBCREW</span> Command Overview
           </h1>
-          <p className="text-xs text-[#95D0CC] mt-1">
+          <p className="text-xs text-[#D0DDD4] mt-1">
             Real-time telemetry and dispatch status across ObPark chauffeur and roadside networks.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={handleRefresh}
             disabled={isRefreshing}
             title="Refresh metrics"
-            className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-xs font-semibold backdrop-blur-sm transition-all flex items-center gap-1.5 disabled:opacity-70 disabled:cursor-not-allowed"
+            className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-[#A3B197]/30 rounded-lg text-xs font-semibold text-white backdrop-blur-sm transition-all flex items-center gap-1.5 disabled:opacity-70 disabled:cursor-not-allowed"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
             <span>{isRefreshing ? 'Refreshing…' : 'Refresh Metrics'}</span>
           </button>
           <Link
             href="/admin/live-map"
-            className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/20 rounded-lg text-xs font-semibold backdrop-blur-sm transition-all flex items-center gap-1.5"
+            className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-[#A3B197]/30 rounded-lg text-xs font-semibold text-white backdrop-blur-sm transition-all flex items-center gap-1.5"
           >
             <span>Live Telemetry Radar</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
           <Link
             href="/admin/crew"
-            className="px-4 py-2 bg-[#95D0CC] text-[#074139] hover:bg-[#b0dedb] rounded-lg text-xs font-bold transition-all shadow-sm"
+            className="px-4 py-2 bg-[#D5E24A] text-[#2A2720] hover:bg-[#C6D43B] rounded-lg text-xs font-bold transition-all shadow-sm"
           >
             {pendingTotal !== undefined ? `Verify Crew (${pendingTotal} Pending)` : 'Verify Crew'}
           </Link>
@@ -312,7 +312,7 @@ export default function DashboardPage() {
           const Icon = s.icon;
           const header = (
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500">{s.label}</span>
+              <span className="text-xs font-medium text-[#78857F]">{s.label}</span>
               <div className={`h-8 w-8 rounded-lg ${s.bg} ${s.color} flex items-center justify-center`}>
                 <Icon className="h-4 w-4" />
               </div>
@@ -321,11 +321,11 @@ export default function DashboardPage() {
 
           if (s.valueError) {
             return (
-              <div key={s.label} className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm">
+              <div key={s.label} className="p-5 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm">
                 {header}
                 <div className="mt-3">
-                  <span className={`${microgrammaBold.className} text-2xl font-bold text-slate-300`}>—</span>
-                  <p className="text-[11px] text-red-600 mt-1">
+                  <span className={`${microgrammaBold.className} text-2xl font-bold text-[#A3B197]`}>—</span>
+                  <p className="text-[11px] text-[#D94B45] mt-1">
                     {errorText(s.error)} ·{' '}
                     <button type="button" onClick={s.retry} className="font-semibold underline">
                       Retry
@@ -340,22 +340,22 @@ export default function DashboardPage() {
             <SectionBoundary key={s.label} label={s.label}>
               <Link
                 href={s.href}
-                className="block p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-[#074139]/30 hover:shadow-md transition-all"
+                className="block p-5 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm hover:border-[#2A2720]/40 hover:shadow-md transition-all"
               >
                 {header}
                 <div className="mt-3">
                   {s.valueLoading ? (
-                    <div className="h-8 w-14 rounded bg-slate-100 animate-pulse" />
+                    <div className="h-8 w-14 rounded bg-[#EAF2EF] animate-pulse" />
                   ) : (
-                    <span className={`${microgrammaBold.className} text-2xl font-bold text-slate-900`}>
+                    <span className={`${microgrammaBold.className} text-2xl font-bold text-[#2A2720]`}>
                       {s.value ?? 0}
                     </span>
                   )}
                   {s.changeLoading ? (
-                    <div className="h-3 w-28 mt-2 rounded bg-slate-100 animate-pulse" />
+                    <div className="h-3 w-28 mt-2 rounded bg-[#EAF2EF] animate-pulse" />
                   ) : (
-                    <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1">
-                      <TrendingUp className="h-3 w-3 text-emerald-500" />
+                    <p className="text-[11px] text-[#78857F] mt-1 flex items-center gap-1">
+                      <TrendingUp className="h-3 w-3 text-[#23865A]" />
                       {s.change}
                     </p>
                   )}
@@ -369,11 +369,11 @@ export default function DashboardPage() {
       {/* Billing Summary (this month) */}
       <SectionBoundary label="This month's billing">
         <div className="space-y-3">
-          <h2 className={`${microgrammaBold.className} text-sm font-semibold text-slate-900`}>
+          <h2 className={`${microgrammaBold.className} text-sm font-semibold text-[#2A2720]`}>
             This month&apos;s billing
           </h2>
           {billingQuery.isError ? (
-            <div className="p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm text-xs text-red-600">
+            <div className="p-5 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm text-xs text-[#D94B45]">
               {errorText(billingQuery.error)} billing summary ·{' '}
               <button type="button" onClick={() => billingQuery.refetch()} className="font-semibold underline">
                 Retry
@@ -387,10 +387,10 @@ export default function DashboardPage() {
                   <Link
                     key={b.label}
                     href="/admin/settlements"
-                    className="block p-5 rounded-xl bg-white border border-slate-200/80 shadow-sm hover:border-[#074139]/30 hover:shadow-md transition-all"
+                    className="block p-5 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm hover:border-[#2A2720]/40 hover:shadow-md transition-all"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">{b.label}</span>
+                      <span className="text-xs font-medium text-[#78857F]">{b.label}</span>
                       <div className={`h-8 w-8 rounded-lg ${b.bg} ${b.color} flex items-center justify-center`}>
                         <Icon className="h-4 w-4" />
                       </div>
@@ -398,15 +398,15 @@ export default function DashboardPage() {
                     <div className="mt-3">
                       {billingQuery.isPending ? (
                         <>
-                          <div className="h-8 w-24 rounded bg-slate-100 animate-pulse" />
-                          <div className="h-3 w-28 mt-2 rounded bg-slate-100 animate-pulse" />
+                          <div className="h-8 w-24 rounded bg-[#EAF2EF] animate-pulse" />
+                          <div className="h-3 w-28 mt-2 rounded bg-[#EAF2EF] animate-pulse" />
                         </>
                       ) : (
                         <>
-                          <span className={`${microgrammaBold.className} text-xl font-bold text-slate-900`}>
+                          <span className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720]`}>
                             {formatCurrency(b.value ?? 0)}
                           </span>
-                          <p className="text-[11px] text-slate-400 mt-1">All-time: {formatCurrency(b.allTime ?? 0)}</p>
+                          <p className="text-[11px] text-[#78857F] mt-1">All-time: {formatCurrency(b.allTime ?? 0)}</p>
                         </>
                       )}
                     </div>
@@ -421,30 +421,30 @@ export default function DashboardPage() {
       {/* Quick Action Matrix */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <SectionBoundary label="Pending Crew KYC Reviews">
-          <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+          <div className="p-6 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm space-y-4">
             <h2
-              className={`${microgrammaBold.className} text-sm font-semibold text-slate-900 flex items-center justify-between`}
+              className={`${microgrammaBold.className} text-sm font-semibold text-[#2A2720] flex items-center justify-between`}
             >
               <span>Pending Crew KYC Reviews</span>
-              <Link href="/admin/crew" className="text-xs text-[#074139] hover:underline font-normal">
+              <Link href="/admin/crew" className="text-xs text-[#23865A] hover:underline font-medium">
                 View all →
               </Link>
             </h2>
             {pendingCrewQuery.isPending ? (
               <div className="space-y-3">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-[58px] rounded-lg border border-slate-100 bg-slate-50 animate-pulse" />
+                  <div key={i} className="h-[58px] rounded-lg border border-[#A3B197]/30 bg-[#EAF2EF]/70 animate-pulse" />
                 ))}
               </div>
             ) : pendingCrewQuery.isError ? (
-              <p className="py-4 text-center text-xs text-red-600">
+              <p className="py-4 text-center text-xs text-[#D94B45]">
                 {errorText(pendingCrewQuery.error)} pending reviews ·{' '}
                 <button type="button" onClick={() => pendingCrewQuery.refetch()} className="font-semibold underline">
                   Retry
                 </button>
               </p>
             ) : pendingCrewQuery.data.data.length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500">No crew waiting for review.</p>
+              <p className="py-4 text-center text-xs text-[#78857F]">No crew waiting for review.</p>
             ) : (
               <div className="space-y-3">
                 {pendingCrewQuery.data.data.map((crew) => {
@@ -454,18 +454,18 @@ export default function DashboardPage() {
                     <Link
                       key={crew.id}
                       href={`/admin/crew/${crew.id}`}
-                      className="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-100 hover:bg-slate-50 transition-colors"
+                      className="flex items-center justify-between gap-3 p-3 rounded-lg border border-[#A3B197]/35 hover:bg-[#EAF2EF]/60 transition-colors"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-slate-900 truncate">
+                        <p className="text-xs font-semibold text-[#263431] truncate">
                           {crew.fullName || 'Unnamed crew'}
                         </p>
-                        <p className="text-[10px] text-slate-400">
+                        <p className="text-[10px] text-[#78857F]">
                           {SERVICE_LABEL[crew.serviceType]} · {crew.user?.phoneNumber || '-'}
                           {submitted ? ` · ${submitted}` : ''}
                         </p>
                       </div>
-                      <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                      <span className="shrink-0 px-2 py-0.5 rounded text-[10px] font-semibold bg-[#E99A35]/15 text-[#B57018] border border-[#E99A35]/35">
                         {accepted}/{crew.documents.length} DOCS ACCEPTED
                       </span>
                     </Link>
@@ -477,46 +477,46 @@ export default function DashboardPage() {
         </SectionBoundary>
 
         <SectionBoundary label="Recent Tri-Party Wallet Settled">
-          <div className="p-6 rounded-xl bg-white border border-slate-200/80 shadow-sm space-y-4">
+          <div className="p-6 rounded-xl bg-white border border-[#A3B197]/45 shadow-sm space-y-4">
             <h2
-              className={`${microgrammaBold.className} text-sm font-semibold text-slate-900 flex items-center justify-between`}
+              className={`${microgrammaBold.className} text-sm font-semibold text-[#2A2720] flex items-center justify-between`}
             >
               <span>Recent Tri-Party Wallet Settled</span>
-              <Link href="/admin/settlements" className="text-xs text-[#074139] hover:underline font-normal">
+              <Link href="/admin/settlements" className="text-xs text-[#23865A] hover:underline font-medium">
                 Ledgers →
               </Link>
             </h2>
             {ledgerQuery.isPending ? (
               <div className="space-y-3">
                 {[0, 1, 2].map((i) => (
-                  <div key={i} className="h-[58px] rounded-lg border border-slate-100 bg-slate-50 animate-pulse" />
+                  <div key={i} className="h-[58px] rounded-lg border border-[#A3B197]/30 bg-[#EAF2EF]/70 animate-pulse" />
                 ))}
               </div>
             ) : ledgerQuery.isError ? (
-              <p className="py-4 text-center text-xs text-red-600">
+              <p className="py-4 text-center text-xs text-[#D94B45]">
                 {errorText(ledgerQuery.error)} recent settlements ·{' '}
                 <button type="button" onClick={() => ledgerQuery.refetch()} className="font-semibold underline">
                   Retry
                 </button>
               </p>
             ) : (ledgerQuery.data?.transactions ?? []).length === 0 ? (
-              <p className="py-4 text-center text-xs text-slate-500">No settlements yet.</p>
+              <p className="py-4 text-center text-xs text-[#78857F]">No settlements yet.</p>
             ) : (
               <div className="space-y-3">
                 {(ledgerQuery.data?.transactions ?? []).map((tx) => {
                   const triParty = tx.splitType === 'TRI_PARTY_70_15_15';
                   return (
-                    <div key={tx.id} className="p-3 rounded-lg border border-slate-100 space-y-1">
+                    <div key={tx.id} className="p-3 rounded-lg border border-[#A3B197]/35 space-y-1">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="text-xs font-bold text-slate-800">
+                        <span className="text-xs font-bold text-[#263431]">
                           {tx.bookingCode || tx.bookingId.slice(0, 8)} ·{' '}
                           {triParty ? '70/15/15 TRI-PARTY' : '85/15 DIRECT'}
                         </span>
-                        <span className={`${microgrammaBold.className} text-xs text-emerald-700`}>
+                        <span className={`${microgrammaBold.className} text-xs text-[#23865A]`}>
                           {formatCurrency(tx.tripAmount)}
                         </span>
                       </div>
-                      <p className="text-[10px] text-slate-500">
+                      <p className="text-[10px] text-[#78857F]">
                         Crew {formatCurrency(tx.crewShare)}
                         {triParty ? ` · Agency ${formatCurrency(tx.vendorShare ?? 0)}` : ''}
                         {` · ObPark ${formatCurrency(tx.platformCommission)} · ${tx.status}`}
