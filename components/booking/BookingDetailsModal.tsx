@@ -98,9 +98,9 @@ function normalizeDetail(raw: unknown): BookingDetail | null {
     crewPhone: text(crew?.phoneNumber) || text(crew?.phone) || text(crewUser?.phoneNumber) || text(payload.crewPhone),
     crewProfile: text(crew?.profile) || text(crew?.profileType) || text(crew?.serviceType) || (typeof payload.crewProfile === 'string' ? text(payload.crewProfile) : undefined),
     serviceType:
-      String(payload.serviceType || '').toUpperCase() === 'RSA_MECHANIC'
-        ? 'RSA_MECHANIC'
-        : 'CHAUFFEUR',
+      String(payload.serviceType || '').toUpperCase().includes('MECHANIC')
+        ? 'MECHANIC'
+        : 'DRIVER',
     status,
     fare: numberValue(payload.finalFare) ?? numberValue(payload.fare) ?? numberValue(payload.totalFare) ?? numberValue(payload.estimatedFare) ?? numberValue(fare?.total),
     createdAt: text(payload.createdAt),
@@ -232,11 +232,11 @@ export function BookingDetailsModal({
                     <p className="font-semibold">{booking.crewName || 'Not assigned'}</p>
                     {booking.crewPhone && <TextRow icon={<Phone className="h-3.5 w-3.5" />} value={booking.crewPhone} />}
                     {booking.crewProfile && <p className="text-[#78857F]">{booking.crewProfile}</p>}
-                    <p className="text-[#78857F]">{booking.serviceType}</p>
+                    <p className="text-[#78857F]">{booking.serviceType === 'MECHANIC' ? 'Mechanic' : 'Driver'}</p>
                   </Section>
                 </div>
 
-                <Section title={booking.serviceType === 'RSA_MECHANIC' ? 'Breakdown & Service Location' : 'Location Information'} icon={<MapPin className="h-4 w-4" />}>
+                <Section title={booking.serviceType === 'MECHANIC' ? 'Breakdown & Service Location' : 'Location Information'} icon={<MapPin className="h-4 w-4" />}>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <p className="text-[10px] font-bold uppercase text-[#78857F]">Pickup / Breakdown</p>

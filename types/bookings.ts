@@ -6,7 +6,7 @@ export type BookingStatus =
   | 'COMPLETED'
   | 'CANCELLED';
 
-export type BookingServiceType = 'CHAUFFEUR' | 'RSA_MECHANIC';
+export type BookingServiceType = 'DRIVER' | 'MECHANIC';
 
 export interface BookingFilters {
   status?: BookingStatus;

@@ -91,7 +91,7 @@ function normalizeVendor(raw: Record<string, unknown>, index: number): VendorAge
     driversCount: count,
     commissionTier: raw.commissionRate
       ? `${Number(raw.commissionRate) * 100}% Agency Cut`
-      : '15% Agency Split (70/15/15)',
+      : '—',
     status: normalizeStatus(raw.status),
     rejectionReason: (raw.rejectionReason as string) || null,
     documentsCount: docs.length,

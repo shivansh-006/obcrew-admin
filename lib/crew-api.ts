@@ -63,6 +63,16 @@ export interface CrewDocument {
   fileUrl: string;
 }
 
+export interface CrewVerificationSummary {
+  requiredDocuments: DocumentType[];
+  missingDocuments: DocumentType[];
+  acceptedDocuments: DocumentType[];
+  pendingDocuments: DocumentType[];
+  rejectedDocuments: DocumentType[];
+  bankDetailsComplete: boolean;
+  readyForApproval: boolean;
+}
+
 export interface CrewDetails {
   id: string;
   fullName: string | null;
@@ -70,6 +80,11 @@ export interface CrewDetails {
   onboardingType?: OnboardingType | null;
   kycStatus: KycStatus;
   submittedAt?: string | null;
+  rejectionReason?: string | null;
+  bankAccountMasked?: string | null;
+  bankAccountName?: string | null;
+  bankIfscCode?: string | null;
+  verificationSummary?: CrewVerificationSummary;
   user: { id: string; email: string | null; phoneNumber: string | null; isActive: boolean };
   documents: CrewDocument[];
 }

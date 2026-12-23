@@ -76,10 +76,10 @@ function normalizeBooking(raw: unknown, index: number): BookingListItem | null {
     asText(item.bookingCode) ||
     `booking-${index}`;
 
-  const serviceType =
-    String(item.serviceType || '').toUpperCase() === 'RSA_MECHANIC'
-      ? 'RSA_MECHANIC'
-      : 'CHAUFFEUR';
+  const serviceType: BookingServiceType =
+    String(item.serviceType || '').toUpperCase().includes('MECHANIC')
+      ? 'MECHANIC'
+      : 'DRIVER';
 
   return {
     id,
@@ -346,8 +346,8 @@ function BookingsContent() {
               className="mt-1.5 w-full rounded-lg border border-[#A3B197]/60 bg-white px-3 py-2 text-xs normal-case text-[#263431] outline-none focus:border-[#2A2720] focus:ring-2 focus:ring-[#D5E24A]/40"
             >
               <option value="ALL">All</option>
-              <option value="CHAUFFEUR">CHAUFFEUR</option>
-              <option value="RSA_MECHANIC">RSA_MECHANIC</option>
+              <option value="DRIVER">Driver</option>
+              <option value="MECHANIC">Mechanic</option>
             </select>
           </label>
 
@@ -429,7 +429,9 @@ function BookingsContent() {
                       <p className="font-semibold text-[#263431]">{booking.customerName || 'Not available'}</p>
                       {booking.customerPhone && <p className="mt-0.5 text-[#78857F]">{booking.customerPhone}</p>}
                     </td>
-                    <td className="px-4 py-3 text-xs font-medium text-[#263431]">{booking.serviceType}</td>
+                    <td className="px-4 py-3 text-xs font-medium text-[#263431]">
+                      {booking.serviceType === 'MECHANIC' ? 'Mechanic' : 'Driver'}
+                    </td>
                     <td className="px-4 py-3 text-xs text-[#263431]">{booking.crewName || 'Not assigned'}</td>
                     <td className="px-4 py-3"><BookingStatusBadge status={booking.status} /></td>
                     <td className="px-4 py-3 text-xs font-semibold text-[#2A2720]">{booking.fare == null ? '—' : formatCurrency(booking.fare)}</td>

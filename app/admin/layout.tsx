@@ -101,17 +101,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <div className="flex h-screen bg-[#D0DDD4] text-[#263431] overflow-hidden font-sans">
-      {/* Desktop Sidebar */}
+    <div className="flex h-screen ob-admin-canvas text-[#101817] overflow-hidden font-sans relative">
+      <div
+        aria-hidden="true"
+        className="ob-admin-grid pointer-events-none absolute inset-0 z-0 opacity-70"
+      />
+
       <aside className="sticky top-0 h-screen hidden md:flex shrink-0 z-30">
         <Sidebar />
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-[#101817]/50 backdrop-blur-sm transition-opacity"
+            className="fixed inset-0 bg-[#101817]/55 backdrop-blur-sm transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 h-full">
@@ -120,10 +123,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </div>
       )}
 
-      {/* Main Content Area */}
-      <div className="flex flex-col flex-1 min-w-0 bg-[#D0DDD4] overflow-hidden">
+      <div className="relative z-10 flex flex-col flex-1 min-w-0 overflow-hidden">
         <Header onOpenMobileMenu={() => setMobileMenuOpen(true)} />
-        <main className="flex-1 overflow-y-auto bg-[#D0DDD4] p-4 sm:p-6 md:p-8">
+        <main className="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 md:p-8">
           <div className="max-w-7xl mx-auto space-y-6">
             {children}
           </div>

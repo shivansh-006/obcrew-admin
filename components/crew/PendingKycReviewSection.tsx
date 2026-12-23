@@ -227,7 +227,6 @@ export function PendingKycReviewSection({ state, onStateChange }: PendingKycRevi
           <span className="text-xs font-bold text-[#2A2720]">
             Pending Review Pipeline ({totalCount})
           </span>
-          <span className="text-[11px] text-[#78857F]">Endpoint: GET /admin/crew/pending</span>
         </div>
 
         {isLoading ? (

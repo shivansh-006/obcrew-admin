@@ -45,6 +45,8 @@ export interface LedgerTransaction {
   id: string;
   bookingId: string;
   bookingCode?: string | null;
+  crewProfileId?: string;
+  crewName?: string | null;
   tripAmount: number;
   crewShare: number;
   vendorShare?: number;
@@ -52,6 +54,36 @@ export interface LedgerTransaction {
   splitType: CommissionSplitType;
   status: LedgerStatus;
   createdAt: string;
+}
+
+export type PayoutStatus = 'PROCESSING' | 'PAID' | 'FAILED' | 'REVERSED';
+export type PayoutMode = 'MANUAL' | 'IMPS' | 'NEFT' | 'RTGS' | 'UPI';
+
+export interface PayoutConfigResponse {
+  provider: 'razorpayx';
+  autoEnabled: boolean;
+  minPayoutAmount: number;
+}
+
+export interface AutoPayoutDto {
+  mode?: 'IMPS' | 'NEFT' | 'RTGS';
+  periodStart: string;
+  periodEnd: string;
+  earningIds?: string[];
+  referenceNote?: string;
+}
+
+export interface AutoPayoutResponse {
+  success: boolean;
+  payout: {
+    id: string;
+    providerPayoutId: string;
+    status: PayoutStatus;
+    mode: PayoutMode;
+    utr?: string | null;
+    amountPaid: number;
+    jobsSettled: number;
+  };
 }
 
 export interface PendingCrewPayout {
@@ -62,6 +94,9 @@ export interface PendingCrewPayout {
   pendingAmount: number;
   pendingJobs: number;
   bankAccountMasked: string | null;
+  bankAccountName?: string | null;
+  bankIfscCode?: string | null;
+  bankDetailsComplete?: boolean;
 }
 
 export interface PendingCrewPayoutsResponse {
@@ -127,19 +162,69 @@ export interface CrewPayoutRecord {
   id: string;
   amount: number | string;
   referenceNote?: string | null;
+  status?: PayoutStatus;
+  mode?: PayoutMode;
+  utr?: string | null;
+  providerPayoutId?: string | null;
+  failureReason?: string | null;
   periodStart: string;
   periodEnd: string;
   paidAt: string;
+  createdAt?: string;
   paidByAdmin?: {
     id: string;
+    name?: string | null;
     firstName?: string;
     lastName?: string;
   };
   earnings?: Array<{
-    id: string;
+    earningId?: string;
+    id?: string;
+    bookingCode?: string | null;
     netEarnings: number | string;
     booking?: { bookingCode?: string };
   }>;
+}
+
+export interface AdminPayoutRecordItem {
+  id: string;
+  crewProfileId: string;
+  crewName: string;
+  phoneNumber: string | null;
+  email: string | null;
+  bankAccountMasked: string | null;
+  bankIfscCode: string | null;
+  amount: number;
+  referenceNote: string | null;
+  status: PayoutStatus;
+  mode: PayoutMode;
+  utr: string | null;
+  providerPayoutId: string | null;
+  failureReason: string | null;
+  jobsCount: number;
+  periodStart: string;
+  periodEnd: string;
+  paidAt: string;
+  createdAt: string;
+  paidByAdmin: {
+    id: string;
+    name: string | null;
+  };
+}
+
+export interface AdminPayoutRecordsResponse {
+  total: number;
+  processingCount: number;
+  records: AdminPayoutRecordItem[];
+}
+
+export interface ReconcilePayoutResponse {
+  ok: boolean;
+  payoutRecordId: string;
+  providerPayoutId: string;
+  status: 'PROCESSING' | 'PAID' | 'FAILED';
+  rawStatus: string;
+  utr: string | null;
 }
 
 export interface CrewPayoutHistoryResponse {

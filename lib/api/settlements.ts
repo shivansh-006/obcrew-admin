@@ -1,11 +1,17 @@
 import { apiClient } from '@/lib/api/client';
 import {
+  AdminPayoutRecordsResponse,
+  AutoPayoutDto,
+  AutoPayoutResponse,
   BillingSummary,
   LedgerTransaction,
   GlobalLedgerQueryFilters,
   GlobalLedgerResponse,
+  PayoutConfigResponse,
+  PayoutStatus,
   PendingCrewPayoutsResponse,
   PendingVendorPayoutsResponse,
+  ReconcilePayoutResponse,
   MarkCrewPaidDto,
   MarkCrewPaidResponse,
   CrewPayoutHistoryResponse,
@@ -27,6 +33,42 @@ import {
  * Backend: GET /admin/crew/payouts/pending
  * Roles: ADMIN_OBCREW, SUPER_ADMIN_OBCREW
  */
+export async function fetchPayoutConfig(): Promise<PayoutConfigResponse> {
+  return apiClient<PayoutConfigResponse>('/admin/crew/payouts/config');
+}
+
+export async function reconcileCrewPayout(
+  payoutRecordId: string
+): Promise<ReconcilePayoutResponse> {
+  return apiClient<ReconcilePayoutResponse>(
+    `/admin/crew/payouts/${encodeURIComponent(payoutRecordId)}/reconcile`,
+    { method: 'POST' }
+  );
+}
+
+export async function fetchAllPayoutRecords(filters?: {
+  status?: PayoutStatus;
+  limit?: number;
+}): Promise<AdminPayoutRecordsResponse> {
+  const params = new URLSearchParams();
+  if (filters?.status) params.set('status', filters.status);
+  if (filters?.limit) params.set('limit', String(filters.limit));
+  const qs = params.toString();
+  return apiClient<AdminPayoutRecordsResponse>(
+    `/admin/crew/payouts/records${qs ? `?${qs}` : ''}`
+  );
+}
+
+export async function initiateAutoCrewPayout(
+  crewProfileId: string,
+  payload: AutoPayoutDto,
+): Promise<AutoPayoutResponse> {
+  return apiClient<AutoPayoutResponse>(`/admin/crew/${crewProfileId}/payout-auto`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function fetchPendingCrewPayouts(): Promise<PendingCrewPayoutsResponse> {
   return apiClient<PendingCrewPayoutsResponse>('/admin/crew/payouts/pending');
 }

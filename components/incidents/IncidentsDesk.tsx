@@ -290,8 +290,7 @@ export default function IncidentsPage() {
                 Failed to Load Incident Reports
               </h3>
               <p className="text-xs text-[#C03D37] max-w-md mx-auto">
-                {error?.message ||
-                  'Could not connect to obpark-backend. Please verify API server status.'}
+                {error?.message || 'Unable to load incident reports. Please try again.'}
               </p>
             </div>
             <button

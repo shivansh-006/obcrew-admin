@@ -265,11 +265,40 @@ describe('Phase 5.3: Settlements & Wallet Disbursal Workflow Tests', () => {
   it('enforces external transaction notice constraint (no simulated banking transfers)', () => {
     const isManualRecordNotice = (notice: string) =>
       notice.includes('records an externally completed transaction') &&
-      notice.includes('does not initiate an automatic banking disbarment');
+      notice.includes('does not initiate an automatic banking disbursement');
 
     const sampleNotice =
-      'This action records an externally completed transaction (Bank NEFT/RTGS or UPI). It does not initiate an automatic banking disbarment or money transfer.';
+      'This action records an externally completed transaction (Bank NEFT/RTGS or UPI). It does not initiate an automatic banking disbursement or money transfer.';
 
     expect(isManualRecordNotice(sampleNotice)).toBe(true);
+  });
+
+  it('validates backend payout history and payout records shapes for drawer and reconcile', () => {
+    const historySample = {
+      crewProfile: { id: 'crew-1', fullName: 'Amit Verma' },
+      total: 1,
+      totalPaid: 0,
+      payouts: [
+        {
+          id: 'pr-1',
+          amount: 450.5,
+          status: 'PROCESSING' as const,
+          mode: 'IMPS' as const,
+          utr: null,
+          providerPayoutId: 'pout_abc',
+          failureReason: null,
+          periodStart: '2026-12-01T00:00:00.000Z',
+          periodEnd: '2026-12-23T00:00:00.000Z',
+          paidAt: '2026-12-23T10:00:00.000Z',
+          createdAt: '2026-12-23T10:00:00.000Z',
+          paidByAdmin: { id: 'admin-1', name: 'Ops Admin' },
+          earnings: [{ earningId: 'e-1', bookingCode: 'OB-101', netEarnings: 450.5 }],
+        },
+      ],
+    };
+
+    expect(historySample.payouts[0].paidByAdmin.name).toBe('Ops Admin');
+    expect(historySample.payouts[0].earnings[0].bookingCode).toBe('OB-101');
+    expect(historySample.payouts[0].status).toBe('PROCESSING');
   });
 });

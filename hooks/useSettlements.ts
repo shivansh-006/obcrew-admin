@@ -2,20 +2,29 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
+  fetchAllPayoutRecords,
   fetchBillingSummary,
   fetchGlobalSettlementLedger,
+  fetchPayoutConfig,
   fetchPendingCrewPayouts,
   fetchPendingVendorPayouts,
   fetchCrewPayoutHistory,
   fetchVendorWalletSummary,
+  initiateAutoCrewPayout,
   markCrewPaid,
+  reconcileCrewPayout,
   settleVendorPayout,
 } from '@/lib/api/settlements';
 import {
+  AdminPayoutRecordsResponse,
+  AutoPayoutDto,
+  AutoPayoutResponse,
   BillingSummary,
   LedgerTransaction,
   GlobalLedgerQueryFilters,
   GlobalLedgerResponse,
+  PayoutConfigResponse,
+  PayoutStatus,
   PendingCrewPayoutsResponse,
   PendingVendorPayoutsResponse,
   CrewPayoutHistoryResponse,
@@ -33,6 +42,8 @@ export const settlementKeys = {
   globalLedger: (filters?: GlobalLedgerQueryFilters) =>
     [...settlementKeys.all, 'global-ledger', filters] as const,
   pendingCrewPayouts: () => [...settlementKeys.all, 'pending-crew-payouts'] as const,
+  payoutRecords: (status?: PayoutStatus) =>
+    [...settlementKeys.all, 'payout-records', status ?? 'ALL'] as const,
   pendingVendorPayouts: () => [...settlementKeys.all, 'pending-vendor-payouts'] as const,
   crewPayoutHistory: (crewProfileId: string) =>
     [...settlementKeys.all, 'crew-history', crewProfileId] as const,
@@ -73,6 +84,51 @@ export function useGlobalSettlementLedgerQuery(
 /**
  * Hook: Query Pending Crew Payouts (Active backend endpoint: GET /admin/crew/payouts/pending)
  */
+export function usePayoutConfigQuery() {
+  return useQuery<PayoutConfigResponse, Error>({
+    queryKey: [...settlementKeys.all, 'payout-config'] as const,
+    queryFn: fetchPayoutConfig,
+    staleTime: 60 * 1000,
+    retry: 1,
+  });
+}
+
+export function useReconcilePayoutMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payoutRecordId: string) => reconcileCrewPayout(payoutRecordId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: settlementKeys.all });
+    },
+  });
+}
+
+export function useAllPayoutRecordsQuery(status?: PayoutStatus, enabled: boolean = true) {
+  return useQuery<AdminPayoutRecordsResponse, Error>({
+    queryKey: settlementKeys.payoutRecords(status),
+    queryFn: () => fetchAllPayoutRecords({ status, limit: 100 }),
+    enabled,
+    staleTime: 20 * 1000,
+    retry: 1,
+  });
+}
+
+export function useAutoCrewPayoutMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    AutoPayoutResponse,
+    Error,
+    { crewProfileId: string; payload: AutoPayoutDto }
+  >({
+    mutationFn: ({ crewProfileId, payload }) => initiateAutoCrewPayout(crewProfileId, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: settlementKeys.all });
+    },
+  });
+}
+
 export function usePendingCrewPayoutsQuery() {
   return useQuery<PendingCrewPayoutsResponse, Error>({
     queryKey: settlementKeys.pendingCrewPayouts(),
@@ -133,11 +189,8 @@ export function useMarkCrewPaidMutation() {
     { crewProfileId: string; payload: MarkCrewPaidDto }
   >({
     mutationFn: ({ crewProfileId, payload }) => markCrewPaid(crewProfileId, payload),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: settlementKeys.pendingCrewPayouts() });
-      queryClient.invalidateQueries({
-        queryKey: settlementKeys.crewPayoutHistory(variables.crewProfileId),
-      });
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: settlementKeys.all });
     },
   });
 }
