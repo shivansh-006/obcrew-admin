@@ -163,32 +163,43 @@ export default function IncidentsPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <KpiCard
           title="Total Incidents"
-          value={total}
+          value={
+            data?.statusCounts
+              ? data.statusCounts.OPEN +
+                data.statusCounts.UNDER_REVIEW +
+                data.statusCounts.RESOLVED +
+                data.statusCounts.DISMISSED
+              : total
+          }
           subtitle="Across all categories"
         />
 
         <KpiCard
-          title={statusFilter === 'ALL' ? 'Open (Page View)' : 'Unreviewed (Open)'}
+          title="Unreviewed (Open)"
           value={
-            statusFilter === 'OPEN'
-              ? total
-              : statusFilter === 'ALL'
-              ? incidents.filter((i) => i.status === 'OPEN').length
-              : '—'
+            data?.statusCounts
+              ? data.statusCounts.OPEN
+              : statusFilter === 'OPEN'
+                ? total
+                : statusFilter === 'ALL'
+                  ? incidents.filter((i) => i.status === 'OPEN').length
+                  : '—'
           }
           icon={Clock}
           variant="amber"
-          subtitle={statusFilter === 'OPEN' ? 'Filtered across database' : 'Awaiting admin review'}
+          subtitle="Awaiting admin review"
         />
 
         <KpiCard
-          title={statusFilter === 'ALL' ? 'Under Review (Page)' : 'Under Investigation'}
+          title="Under Review"
           value={
-            statusFilter === 'UNDER_REVIEW'
-              ? total
-              : statusFilter === 'ALL'
-              ? incidents.filter((i) => i.status === 'UNDER_REVIEW').length
-              : '—'
+            data?.statusCounts
+              ? data.statusCounts.UNDER_REVIEW
+              : statusFilter === 'UNDER_REVIEW'
+                ? total
+                : statusFilter === 'ALL'
+                  ? incidents.filter((i) => i.status === 'UNDER_REVIEW').length
+                  : '—'
           }
           icon={ShieldAlert}
           variant="blue"
@@ -196,13 +207,15 @@ export default function IncidentsPage() {
         />
 
         <KpiCard
-          title={statusFilter === 'ALL' ? 'Adjudicated (Page)' : 'Resolved Cases'}
+          title="Resolved Cases"
           value={
-            statusFilter === 'RESOLVED'
-              ? total
-              : statusFilter === 'ALL'
-              ? incidents.filter((i) => i.status === 'RESOLVED').length
-              : '—'
+            data?.statusCounts
+              ? data.statusCounts.RESOLVED
+              : statusFilter === 'RESOLVED'
+                ? total
+                : statusFilter === 'ALL'
+                  ? incidents.filter((i) => i.status === 'RESOLVED').length
+                  : '—'
           }
           icon={CheckCircle2}
           variant="emerald"

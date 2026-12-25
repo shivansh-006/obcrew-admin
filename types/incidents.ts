@@ -97,6 +97,7 @@ export interface PaginatedIncidentsResponse {
   page: number;
   limit: number;
   totalPages: number;
+  statusCounts?: Record<IncidentStatus, number>;
   incidents: IncidentListItem[];
 }
 
