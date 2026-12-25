@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState, Suspense } from 'react';
-import Image from 'next/image';
 import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { microgrammaBold } from '@/lib/fonts';
@@ -92,21 +91,6 @@ function ObCrewLoginForm() {
       </div>
 
       <div className="relative z-10">
-        {/* Mobile-only Falcon icon */}
-        <div className="lg:hidden mb-7 flex justify-center">
-          <div className="p-3 rounded-2xl bg-[#101817] border border-white/15 shadow-[0_10px_28px_-10px_rgba(16,24,23,0.45)]">
-            <Image
-              src="/obpark-falcon-icon.svg"
-              alt="ObPark"
-              width={649}
-              height={605}
-              priority
-              unoptimized
-              className="h-9 w-auto select-none"
-            />
-          </div>
-        </div>
-
         <h2
           className={`${microgrammaBold.className} text-[1.45rem] font-semibold tracking-[-0.01em] text-[#101817]`}
         >
@@ -433,21 +417,8 @@ export default function ObCrewLoginPage() {
           }}
         />
 
-        {/* Brand Falcon Icon */}
-        <div className="relative z-10">
-          <Image
-            src="/obpark-falcon-icon.svg"
-            alt="ObPark"
-            width={649}
-            height={605}
-            priority
-            unoptimized
-            className="h-12 w-auto select-none"
-          />
-        </div>
-
         {/* Center: Subtle, Calm Radar & Telemetry SVG */}
-        <div className="relative z-10 flex-1 my-6">
+        <div className="relative z-10 flex-1 my-4">
           <svg
             viewBox="0 0 400 480"
             className="absolute inset-0 w-full h-full"
@@ -588,7 +559,42 @@ export default function ObCrewLoginPage() {
           />
         </div>
 
-        <div className="relative z-10 w-full flex justify-center">
+        <div className="relative z-10 w-full flex flex-col items-center gap-6">
+          {/* Original-color Falcon emblem in a sleek circular obsidian seal (echoes the radar rings) */}
+          <div
+            className="relative flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full ring-1 ring-[#101817]/15 transition-transform duration-300 ease-out hover:-translate-y-0.5"
+            style={{
+              background:
+                'radial-gradient(circle at 32% 24%, #1F2D29 0%, #101817 62%, #0B1110 100%)',
+              boxShadow:
+                '0 18px 38px -12px rgba(16, 24, 23, 0.48), 0 2px 8px -2px rgba(16, 24, 23, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14)',
+            }}
+            aria-label="ObPark"
+          >
+            {/* Subtle outer orbital hairline ring tying to the telemetry motif */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-2 rounded-full border border-[#101817]/12"
+            />
+            <svg
+              viewBox="0 14 592 592"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-9 w-9 select-none"
+              role="img"
+              aria-label="ObPark"
+            >
+              <path d="M295.526 314.942C293.372 394.641 223.639 456.076 143.099 453.899C62.5588 451.723 1.71 386.76 3.86348 307.061C6.01696 227.362 73.0534 164.518 153.593 166.694C234.133 168.87 297.679 235.243 295.526 314.942Z" fill="#D5E24A"/>
+              <mask id="login_falcon_mask" style={{ maskType: 'alpha' }} maskUnits="userSpaceOnUse" x="3" y="166" width="293" height="288">
+                <path d="M295.526 314.946C293.372 394.645 223.639 456.079 143.099 453.903C62.5588 451.727 1.71 386.764 3.86348 307.065C6.01696 227.366 73.0534 164.522 153.593 166.698C234.133 168.874 297.679 235.247 295.526 314.946Z" fill="white"/>
+              </mask>
+              <g mask="url(#login_falcon_mask)">
+                <path d="M3.13512 299.704C55.0146 305.851 81.1424 313.149 127.19 338.822C146.239 347.934 158.97 351.143 185.913 352.656C227.411 355.704 247.602 363.33 267.929 397.369C259.057 408.717 251.615 415.603 237.343 426.068C234.514 391.046 202.317 378.751 186.444 377.76C142.085 375.958 126.111 399.777 123.668 411.912C140.46 376.708 178.15 379.33 194.897 385.042C225.383 396.061 229.071 421.696 226.929 432.441L216.562 437.621C224.587 425.862 218.243 410.917 213.801 405.625C204.048 392.495 182.594 391.099 173.086 392.042C150.34 396.281 142.965 409.166 142.121 415.079C146.76 402.496 161.113 397.532 167.711 396.623C197.4 393.46 207.066 411.797 208.188 421.361C209.453 446.697 170.386 452.998 150.898 452.643C117.322 452.959 82.1151 444.873 50.1386 427.708L130.868 427.7L41.6867 422.609L28.8925 411.373L111.241 411.44L23.414 405.924L14.166 395.133L94.7622 395.443L9.90783 389.896C-0.417067 372.294 -3.96407 361.976 -6.08513 341.584L3.37287 341.943C5.3882 357.794 8.26696 365.539 16.8893 377.257C10.2984 364.065 9.07738 356.358 9.86427 342.19L113.354 346.126C69.8169 320.003 45.4204 312.117 -0.153435 305.949L3.13512 299.704Z" fill="#2A2720"/>
+              </g>
+              <path d="M1.86133 16H429.233H432.268L432.266 16.0263C452.33 16.3731 472.154 20.1575 490.708 27.1922C510.199 34.5813 527.909 45.4118 542.825 59.0651C557.742 72.7185 569.576 88.9273 577.648 106.766C585.721 124.605 589.877 143.724 589.877 163.033C589.877 182.343 585.721 201.463 577.648 219.3C569.576 237.14 557.742 253.348 542.825 267.002C527.909 280.655 510.199 291.486 490.708 298.875C472.574 305.75 453.231 309.521 433.635 310.013C453.231 310.504 472.574 314.273 490.708 321.148C510.199 328.537 527.909 339.368 542.825 353.021C557.742 366.675 569.576 382.885 577.648 400.723C585.721 418.562 589.877 437.682 589.877 456.99C589.877 476.299 585.721 495.418 577.648 513.258C569.576 531.096 557.742 547.305 542.825 560.958C527.909 574.613 510.199 585.441 490.708 592.831C472.152 599.867 452.328 603.651 432.264 603.998L432.268 604.237H1.86133V454.076H398.217C420.902 454.076 429.151 438.478 429.151 424.193L429.233 428.921V310.067V309.956V206.709L429.151 211.852C429.151 189.405 428.076 169.117 398.217 168.997L1.86133 166.161V16Z" fillRule="evenodd" clipRule="evenodd" fill="#D5E24A"/>
+            </svg>
+          </div>
+
           <Suspense fallback={<div className="w-full max-w-[25rem] text-center text-sm text-[#4C5E57]">Loading…</div>}>
             <ObCrewLoginForm />
           </Suspense>
