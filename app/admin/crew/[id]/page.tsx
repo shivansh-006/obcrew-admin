@@ -19,7 +19,6 @@ import {
   AlertTriangle,
   Zap,
 } from 'lucide-react';
-import { microgrammaBold } from '@/lib/fonts';
 import { CrewErrorState } from '@/components/crew/CrewErrorState';
 import {
   DocumentViewerModal,
@@ -36,22 +35,32 @@ import {
   type DocumentType,
   type KycStatus,
 } from '@/lib/crew-api';
+import {
+  Badge,
+  Button,
+  PageHeader,
+  Surface,
+  SurfaceHeader,
+  SurfaceTitle,
+  Textarea,
+  type BadgeVariant,
+} from '@/components/ui';
 
-const DOC_STATUS_STYLE: Record<DocReviewStatus, string> = {
-  PENDING: 'bg-[#EAF2EF] text-[#4C5E57] border-[#A3B197]/50',
-  ACCEPTED: 'bg-[#23865A]/12 text-[#1B744C] border-[#23865A]/30',
-  REJECTED: 'bg-[#D94B45]/12 text-[#C83731] border-[#D94B45]/30',
-  ACTION_REQUIRED: 'bg-[#E99A35]/15 text-[#9A5B0E] border-[#E99A35]/35',
+const DOC_STATUS_VARIANT: Record<DocReviewStatus, BadgeVariant> = {
+  PENDING: 'neutral',
+  ACCEPTED: 'emerald',
+  REJECTED: 'rose',
+  ACTION_REQUIRED: 'amber',
 };
 
-const KYC_STATUS_STYLE: Record<KycStatus, string> = {
-  PENDING: 'bg-[#EAF2EF] text-[#4C5E57] border-[#A3B197]/50',
-  DRAFT: 'bg-[#EAF2EF] text-[#4C5E57] border-[#A3B197]/50',
-  DOCUMENTS_PENDING: 'bg-[#EAF2EF] text-[#4C5E57] border-[#A3B197]/50',
-  UNDER_REVIEW: 'bg-[#D0DDD4]/70 text-[#101817] border-[#A3B197]',
-  ACTION_REQUIRED: 'bg-[#E99A35]/15 text-[#9A5B0E] border-[#E99A35]/35',
-  APPROVED: 'bg-[#23865A]/12 text-[#1B744C] border-[#23865A]/30',
-  REJECTED: 'bg-[#D94B45]/12 text-[#C83731] border-[#D94B45]/30',
+const KYC_STATUS_VARIANT: Record<KycStatus, BadgeVariant> = {
+  PENDING: 'neutral',
+  DRAFT: 'neutral',
+  DOCUMENTS_PENDING: 'neutral',
+  UNDER_REVIEW: 'cyan',
+  ACTION_REQUIRED: 'amber',
+  APPROVED: 'emerald',
+  REJECTED: 'rose',
 };
 
 const rejectSchema = z.object({
@@ -114,109 +123,106 @@ function DocumentRow({
   });
 
   return (
-    <div className="p-5 space-y-3">
+    <div className="p-4 sm:p-5 space-y-3 hover:bg-[#EAF2EF]/35 transition-colors">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <FileText className="h-4 w-4 text-[#4C5E57]" />
+            <FileText className="h-4 w-4 text-[#52645D]" />
             <span className="text-sm font-bold text-[#101817]">{formatLabel(doc.docType)}</span>
-            <span
-              className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${DOC_STATUS_STYLE[doc.status]}`}
-            >
+            <Badge variant={DOC_STATUS_VARIANT[doc.status]} size="xs">
               {formatLabel(doc.status)}
-            </span>
+            </Badge>
             {doc.isLocked && (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#4C5E57]">
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#52645D]">
                 <Lock className="h-3 w-3" />
                 Locked
               </span>
             )}
           </div>
-          <p className="text-xs text-[#4C5E57]">Uploaded {formatDateTime(doc.createdAt)}</p>
+          <p className="text-xs text-[#52645D]">Uploaded {formatDateTime(doc.createdAt)}</p>
           {doc.rejectionReason && (
-            <p className="text-xs text-[#C83731]">Reason: {doc.rejectionReason}</p>
+            <p className="text-xs text-[#C83731] font-medium">Reason: {doc.rejectionReason}</p>
           )}
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-center">
-          <button
-            type="button"
+        <div className="flex flex-wrap items-center gap-2 self-start md:self-center">
+          <Button
+            variant="secondary"
+            size="sm"
             onClick={() => onView(doc)}
-            className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#EAF2EF] text-[#101817] border border-[#A3B197]/50 text-xs font-bold flex items-center gap-1.5 transition-colors"
+            leftIcon={<Eye className="h-3.5 w-3.5" />}
           >
-            <Eye className="h-3.5 w-3.5" />
-            <span>Review</span>
-          </button>
+            Review
+          </Button>
 
           {canReview && (
             <>
-              <button
-                type="button"
+              <Button
+                variant="success"
+                size="sm"
+                loading={mutation.isPending && mutation.variables?.status === 'ACCEPTED'}
+                disabled={mutation.isPending}
                 onClick={() => {
                   setSuccessMsg('');
                   mutation.reset();
                   setShowReject(false);
                   setConfirmAccept((v) => !v);
                 }}
-                disabled={mutation.isPending}
-                className="px-3.5 py-2 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm disabled:opacity-50"
+                leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
               >
-                {mutation.isPending && mutation.variables?.status === 'ACCEPTED' ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                )}
-                <span>Accept</span>
-              </button>
-              <button
-                type="button"
+                Accept
+              </Button>
+              <Button
+                variant="outline-danger"
+                size="sm"
+                disabled={mutation.isPending}
                 onClick={() => {
                   setSuccessMsg('');
                   mutation.reset();
                   setConfirmAccept(false);
                   setShowReject((v) => !v);
                 }}
-                disabled={mutation.isPending}
-                className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#D94B45]/10 text-[#C83731] border border-[#D94B45]/35 text-xs font-bold flex items-center gap-1.5 transition-colors disabled:opacity-50"
+                leftIcon={<XCircle className="h-3.5 w-3.5" />}
               >
-                <XCircle className="h-3.5 w-3.5" />
-                <span>Reject</span>
-              </button>
+                Reject
+              </Button>
             </>
           )}
         </div>
       </div>
 
       {confirmAccept && canReview && (
-        <div className="rounded-lg border border-[#23865A]/30 bg-[#23865A]/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="rounded-xl border border-[#1B744C]/30 bg-[#1B744C]/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <p className="text-xs font-semibold text-[#101817]">
             Accept this document? It will be locked and can&apos;t be changed.
           </p>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="success"
+              size="xs"
+              loading={mutation.isPending}
               onClick={handleAccept}
-              disabled={mutation.isPending}
-              className="px-3 py-1.5 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
             >
-              {mutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Confirm accept
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
               onClick={() => setConfirmAccept(false)}
               disabled={mutation.isPending}
-              className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#101817]"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       {showReject && canReview && (
-        <form onSubmit={handleReject} className="rounded-lg border border-[#D94B45]/30 bg-[#D94B45]/10 p-3 space-y-2.5">
-          <label htmlFor={`reason-${doc.id}`} className="text-xs font-semibold text-[#101817] block">
+        <form
+          onSubmit={handleReject}
+          className="rounded-xl border border-[#C83731]/25 bg-[#FEF2F2] p-3.5 space-y-2.5"
+        >
+          <label htmlFor={`reason-${doc.id}`} className="text-xs font-bold text-[#101817] block">
             Reason for rejection (sent to the crew app)
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -225,48 +231,44 @@ function DocumentRow({
                 key={preset}
                 type="button"
                 onClick={() => form.setValue('rejectionReason', preset, { shouldValidate: true })}
-                className="px-2.5 py-1 rounded-full bg-white border border-[#D94B45]/35 hover:bg-[#FEE2E2] text-[10.5px] font-semibold text-[#263431]"
+                className="px-2.5 py-1 rounded-full bg-white border border-[#C83731]/30 hover:bg-[#FEE2E2] text-[10.5px] font-semibold text-[#101817]"
               >
                 {preset}
               </button>
             ))}
           </div>
-          <textarea
+          <Textarea
             id={`reason-${doc.id}`}
             rows={2}
             {...form.register('rejectionReason')}
             placeholder="e.g. Image is blurry, please upload a clear photo."
-            className="w-full px-3 py-2 rounded-lg border border-[#A3B197]/60 bg-white text-xs text-[#101817] outline-none focus:border-[#D94B45]"
           />
           {form.formState.errors.rejectionReason && (
-            <p className="text-[11px] text-[#C83731]">{form.formState.errors.rejectionReason.message}</p>
+            <p className="text-[11px] font-medium text-[#C83731]">
+              {form.formState.errors.rejectionReason.message}
+            </p>
           )}
           <div className="flex items-center gap-2">
-            <button
-              type="submit"
-              disabled={mutation.isPending}
-              className="px-3 py-1.5 rounded-lg bg-[#D94B45] hover:bg-[#C03D37] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
-            >
-              {mutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+            <Button type="submit" variant="danger" size="xs" loading={mutation.isPending}>
               Confirm reject
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="secondary"
+              size="xs"
               onClick={() => {
                 setShowReject(false);
                 form.reset();
               }}
               disabled={mutation.isPending}
-              className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#101817]"
             >
               Cancel
-            </button>
+            </Button>
           </div>
         </form>
       )}
 
       {mutation.isError && <CrewErrorState error={mutation.error} variant="inline" />}
-      {successMsg && <p className="text-xs font-medium text-[#1B744C]">{successMsg}</p>}
+      {successMsg && <p className="text-xs font-semibold text-[#1B744C]">{successMsg}</p>}
     </div>
   );
 }
@@ -324,31 +326,26 @@ function ReadinessChecklist({
   );
 
   return (
-    <div className="ob-glass-surface rounded-2xl p-5 space-y-4">
+    <Surface variant="data" padding="md" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-xs font-bold text-[#101817] uppercase tracking-wider">
-            Verification Readiness
-          </h2>
-          <p className="text-[11px] text-[#4C5E57] mt-0.5">
+          <SurfaceTitle>Verification Readiness</SurfaceTitle>
+          <p className="text-xs text-[#52645D] mt-0.5">
             Required documents and payout bank details must all pass before approval.
           </p>
         </div>
 
         {canDecide && (
-          <button
-            type="button"
+          <Button
+            variant="charcoal"
+            size="sm"
             onClick={onFastApprove}
             disabled={!canFastApprove || isFastApproving}
-            className="px-4 py-2 rounded-xl bg-[#101817] hover:bg-[#1E2B29] text-[#D5E24A] text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+            loading={isFastApproving}
+            leftIcon={<Zap className="h-3.5 w-3.5" />}
           >
-            {isFastApproving ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Zap className="h-3.5 w-3.5" />
-            )}
-            <span>{isFastApproving ? 'Approving…' : 'Accept All & Verify'}</span>
-          </button>
+            {isFastApproving ? 'Approving…' : 'Accept All & Verify'}
+          </Button>
         )}
       </div>
 
@@ -357,12 +354,15 @@ function ReadinessChecklist({
           const st = getSlotStatus(slot);
           const style =
             st === 'ACCEPTED'
-              ? 'border-[#23865A]/30 bg-[#23865A]/10 text-[#1B744C]'
+              ? 'border-[#1B744C]/30 bg-[#1B744C]/10 text-[#1B744C]'
               : st === 'PENDING'
-                ? 'border-[#E99A35]/35 bg-[#E99A35]/10 text-[#9A5B0E]'
-                : 'border-[#D94B45]/30 bg-[#D94B45]/10 text-[#C83731]';
+                ? 'border-[#E99A35]/35 bg-[#E99A35]/12 text-[#93550B]'
+                : 'border-[#C83731]/30 bg-[#C83731]/10 text-[#C83731]';
           return (
-            <div key={slot} className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 ${style}`}>
+            <div
+              key={slot}
+              className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-2 ${style}`}
+            >
               <span className="text-[11px] font-bold truncate">{formatLabel(slot)}</span>
               <span className="text-[10px] font-bold uppercase shrink-0">{st}</span>
             </div>
@@ -370,10 +370,10 @@ function ReadinessChecklist({
         })}
 
         <div
-          className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 ${
+          className={`rounded-xl border px-3.5 py-2.5 flex items-center justify-between gap-2 ${
             bankComplete
-              ? 'border-[#23865A]/30 bg-[#23865A]/10 text-[#1B744C]'
-              : 'border-[#D94B45]/30 bg-[#D94B45]/10 text-[#C83731]'
+              ? 'border-[#1B744C]/30 bg-[#1B744C]/10 text-[#1B744C]'
+              : 'border-[#C83731]/30 bg-[#C83731]/10 text-[#C83731]'
           }`}
         >
           <span className="text-[11px] font-bold inline-flex items-center gap-1.5">
@@ -387,7 +387,7 @@ function ReadinessChecklist({
       </div>
 
       {!bankComplete && (
-        <div className="rounded-xl border border-[#D94B45]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-[11px] text-[#C83731] flex items-center gap-2">
+        <div className="rounded-xl border border-[#C83731]/30 bg-[#FEF2F2] px-3.5 py-2.5 text-xs text-[#C83731] flex items-center gap-2 font-medium">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
             Bank details are incomplete — approval is blocked until the partner adds account holder name, account number, and IFSC in the app.
@@ -395,13 +395,11 @@ function ReadinessChecklist({
         </div>
       )}
 
-      {fastApproveError && (
-        <p className="text-xs font-medium text-[#C83731]">{fastApproveError}</p>
-      )}
+      {fastApproveError && <p className="text-xs font-medium text-[#C83731]">{fastApproveError}</p>}
       {fastApproveSuccess && (
-        <p className="text-xs font-medium text-[#1B744C]">{fastApproveSuccess}</p>
+        <p className="text-xs font-semibold text-[#1B744C]">{fastApproveSuccess}</p>
       )}
-    </div>
+    </Surface>
   );
 }
 
@@ -443,68 +441,72 @@ function FinalDecisionCard({ crew }: { crew: CrewDetails }) {
   });
 
   return (
-    <div className="ob-glass-surface rounded-2xl overflow-hidden">
-      <div className="p-4 border-b border-[#A3B197]/30 flex items-center justify-between">
-        <span className="text-xs font-bold text-[#101817]">Final KYC decision</span>
-      </div>
+    <Surface variant="data" className="overflow-hidden">
+      <SurfaceHeader>
+        <SurfaceTitle>Final KYC Decision</SurfaceTitle>
+      </SurfaceHeader>
 
       <div className="p-5 space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <p className="text-xs text-[#4C5E57]">
+          <p className="text-xs text-[#52645D]">
             {canDecide
               ? 'Accept all required documents and verify bank details first, then approve or reject.'
               : `Decision already made: ${formatLabel(crew.kycStatus)}.`}
           </p>
           <div className="flex items-center gap-2 self-start md:self-center">
-            <button
-              type="button"
+            <Button
+              variant="success"
+              size="sm"
               onClick={() => openMode('confirmApprove')}
               disabled={!canDecide || mutation.isPending}
-              className="px-3.5 py-2 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+              leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              <span>Verify & Activate</span>
-            </button>
-            <button
-              type="button"
+              Verify &amp; Activate
+            </Button>
+            <Button
+              variant="outline-danger"
+              size="sm"
               onClick={() => openMode('reject')}
               disabled={!canDecide || mutation.isPending}
-              className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#D94B45]/10 text-[#C83731] border border-[#D94B45]/35 text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
+              leftIcon={<XCircle className="h-3.5 w-3.5" />}
             >
-              <XCircle className="h-3.5 w-3.5" />
-              <span>Reject</span>
-            </button>
+              Reject
+            </Button>
           </div>
         </div>
 
         {mode === 'confirmApprove' && canDecide && (
-          <div className="rounded-lg border border-[#23865A]/30 bg-[#23865A]/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-[#101817]">Approve and activate this crew member?</p>
+          <div className="rounded-xl border border-[#1B744C]/30 bg-[#1B744C]/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-[#101817]">
+              Approve and activate this crew member?
+            </p>
             <div className="flex items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="success"
+                size="xs"
+                loading={mutation.isPending}
                 onClick={() => mutation.mutate({ status: 'APPROVED' })}
-                disabled={mutation.isPending}
-                className="px-3 py-1.5 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
               >
-                {mutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 Confirm approve
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="xs"
                 onClick={() => setMode('idle')}
                 disabled={mutation.isPending}
-                className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#101817]"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         )}
 
         {mode === 'reject' && canDecide && (
-          <form onSubmit={handleReject} className="rounded-lg border border-[#D94B45]/30 bg-[#D94B45]/10 p-3 space-y-2.5">
-            <label htmlFor="crew-reject-reason" className="text-xs font-semibold text-[#101817] block">
+          <form
+            onSubmit={handleReject}
+            className="rounded-xl border border-[#C83731]/25 bg-[#FEF2F2] p-3.5 space-y-2.5"
+          >
+            <label htmlFor="crew-reject-reason" className="text-xs font-bold text-[#101817] block">
               Reason for rejecting this crew member (sent to the crew app)
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -513,50 +515,46 @@ function FinalDecisionCard({ crew }: { crew: CrewDetails }) {
                   key={preset}
                   type="button"
                   onClick={() => form.setValue('rejectionReason', preset, { shouldValidate: true })}
-                  className="px-2.5 py-1 rounded-full bg-white border border-[#D94B45]/35 hover:bg-[#FEE2E2] text-[10.5px] font-semibold text-[#263431]"
+                  className="px-2.5 py-1 rounded-full bg-white border border-[#C83731]/30 hover:bg-[#FEE2E2] text-[10.5px] font-semibold text-[#101817]"
                 >
                   {preset}
                 </button>
               ))}
             </div>
-            <textarea
+            <Textarea
               id="crew-reject-reason"
               rows={2}
               {...form.register('rejectionReason')}
               placeholder="e.g. Documents do not match the applicant's details."
-              className="w-full px-3 py-2 rounded-lg border border-[#A3B197]/60 bg-white text-xs text-[#101817] outline-none focus:border-[#D94B45]"
             />
             {form.formState.errors.rejectionReason && (
-              <p className="text-[11px] text-[#C83731]">{form.formState.errors.rejectionReason.message}</p>
+              <p className="text-[11px] font-medium text-[#C83731]">
+                {form.formState.errors.rejectionReason.message}
+              </p>
             )}
             <div className="flex items-center gap-2">
-              <button
-                type="submit"
-                disabled={mutation.isPending}
-                className="px-3 py-1.5 rounded-lg bg-[#D94B45] hover:bg-[#C03D37] text-white text-xs font-bold flex items-center gap-1.5 disabled:opacity-50"
-              >
-                {mutation.isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <Button type="submit" variant="danger" size="xs" loading={mutation.isPending}>
                 Confirm reject
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="secondary"
+                size="xs"
                 onClick={() => {
                   setMode('idle');
                   form.reset();
                 }}
                 disabled={mutation.isPending}
-                className="px-3 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#101817]"
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </form>
         )}
 
         {mutation.isError && <CrewErrorState error={mutation.error} variant="inline" />}
-        {successMsg && <p className="text-xs font-medium text-[#1B744C]">{successMsg}</p>}
+        {successMsg && <p className="text-xs font-semibold text-[#1B744C]">{successMsg}</p>}
       </div>
-    </div>
+    </Surface>
   );
 }
 
@@ -579,8 +577,7 @@ export default function CrewDetailPage() {
 
   const activeDoc =
     viewDoc && crew ? crew.documents.find((d) => d.id === viewDoc.id) ?? viewDoc : null;
-  const profilePhotoDoc =
-    crew?.documents.find((d) => d.docType === 'PROFILE_PHOTO') ?? null;
+  const profilePhotoDoc = crew?.documents.find((d) => d.docType === 'PROFILE_PHOTO') ?? null;
 
   const advanceOrClose = (currentDocId: string) => {
     if (!crew) {
@@ -592,7 +589,8 @@ export default function CrewDetailPage() {
       .slice(idx + 1)
       .find((d) => !d.isLocked && d.status !== 'ACCEPTED');
     const anyPending =
-      nextPending ?? crew.documents.find((d) => d.id !== currentDocId && !d.isLocked && d.status !== 'ACCEPTED');
+      nextPending ??
+      crew.documents.find((d) => d.id !== currentDocId && !d.isLocked && d.status !== 'ACCEPTED');
     setViewDoc(anyPending ?? null);
   };
 
@@ -649,102 +647,111 @@ export default function CrewDetailPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        href="/admin/crew"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#4C5E57] hover:text-[#101817]"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        Back to crew list
-      </Link>
+      <PageHeader
+        breadcrumbs={[
+          { label: 'Crew Management', href: '/admin/crew' },
+          { label: crew?.fullName || 'Crew Verification' },
+        ]}
+        title={isPending ? 'Loading Crew…' : crew?.fullName || 'Crew Verification'}
+        description={
+          crew
+            ? `${crew.serviceType === 'MECHANIC' ? 'RSA Mechanic' : 'Chauffeur Driver'} · KYC Status: ${formatLabel(crew.kycStatus)}`
+            : 'Inspect government documents, payout bank credentials, and authorize dispatch readiness.'
+        }
+        actions={
+          <Link
+            href="/admin/crew"
+            className="ob-glass-btn-dark h-8 px-3 rounded-xl text-xs font-semibold text-white inline-flex items-center gap-1.5"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to crew list</span>
+          </Link>
+        }
+      />
 
       {isPending ? (
-        <div className="ob-glass-surface rounded-2xl p-10 flex items-center justify-center gap-2 text-xs text-[#4C5E57]">
+        <Surface variant="data" padding="lg" className="flex items-center justify-center gap-2 text-xs text-[#52645D]">
           <Loader2 className="h-4 w-4 animate-spin text-[#101817]" />
           Loading crew details…
-        </div>
+        </Surface>
       ) : isError ? (
-        <div className="ob-glass-surface rounded-2xl">
+        <Surface variant="data">
           <CrewErrorState
             error={error}
             onRetry={() => refetch()}
             notFoundText="Crew member not found."
             showBackToList
           />
-        </div>
+        </Surface>
       ) : (
         <>
-          {/* Profile + Bank Details */}
-          <div className="ob-glass-surface rounded-2xl p-5 space-y-4">
+          <Surface variant="data" padding="md" className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className={`${microgrammaBold.className} text-xl font-bold text-[#101817] tracking-wide`}>
-                {crew.fullName || 'Unnamed crew'}
-              </h1>
-              <span
-                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                  crew.serviceType === 'DRIVER'
-                    ? 'bg-[#D5E24A]/35 text-[#101817] border border-[#D5E24A]'
-                    : 'bg-[#E99A35]/15 text-[#9A5B0E] border border-[#E99A35]/35'
-                }`}
-              >
+              <Badge variant={crew.serviceType === 'DRIVER' ? 'lime' : 'amber'} size="sm">
                 {crew.serviceType === 'MECHANIC' ? 'Mechanic' : 'Driver'}
-              </span>
-              <span
-                className={`px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${KYC_STATUS_STYLE[crew.kycStatus]}`}
-              >
+              </Badge>
+              <Badge variant={KYC_STATUS_VARIANT[crew.kycStatus]} size="sm">
                 {formatLabel(crew.kycStatus)}
-              </span>
+              </Badge>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-              <div>
-                <p className="text-[#4C5E57] font-semibold uppercase text-[10px] tracking-wider">Phone</p>
-                <p className="text-[#101817] mt-0.5">{crew.user?.phoneNumber || '—'}</p>
+              <div className="ob-inset-panel rounded-xl p-3">
+                <p className="text-[#52645D] font-bold uppercase text-[10px] tracking-wider">Phone</p>
+                <p className="text-[#101817] font-mono font-semibold mt-1">
+                  {crew.user?.phoneNumber || '—'}
+                </p>
               </div>
-              <div>
-                <p className="text-[#4C5E57] font-semibold uppercase text-[10px] tracking-wider">Email</p>
-                <p className="text-[#101817] mt-0.5">{crew.user?.email || '—'}</p>
+              <div className="ob-inset-panel rounded-xl p-3">
+                <p className="text-[#52645D] font-bold uppercase text-[10px] tracking-wider">Email</p>
+                <p className="text-[#101817] font-medium mt-1 truncate">
+                  {crew.user?.email || '—'}
+                </p>
               </div>
-              <div>
-                <p className="text-[#4C5E57] font-semibold uppercase text-[10px] tracking-wider">Account</p>
-                <p className="text-[#101817] mt-0.5">{crew.user?.isActive ? 'Active' : 'Inactive'}</p>
+              <div className="ob-inset-panel rounded-xl p-3">
+                <p className="text-[#52645D] font-bold uppercase text-[10px] tracking-wider">Account</p>
+                <p className="text-[#101817] font-semibold mt-1">
+                  {crew.user?.isActive ? 'Active' : 'Inactive'}
+                </p>
               </div>
-              <div>
-                <p className="text-[#4C5E57] font-semibold uppercase text-[10px] tracking-wider">Submitted</p>
-                <p className="text-[#101817] mt-0.5">
+              <div className="ob-inset-panel rounded-xl p-3">
+                <p className="text-[#52645D] font-bold uppercase text-[10px] tracking-wider">
+                  Submitted
+                </p>
+                <p className="text-[#101817] font-medium mt-1">
                   {crew.submittedAt ? formatDateTime(crew.submittedAt) : '—'}
                 </p>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#A3B197]/30 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+            <div className="pt-3 border-t border-[#101817]/[0.08] grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
               <div>
-                <p className="text-[#4C5E57] font-semibold uppercase text-[10px] tracking-wider">
+                <p className="text-[#52645D] font-bold uppercase text-[10px] tracking-wider">
                   Bank Account Holder
                 </p>
-                <p className="text-[#101817] mt-0.5 font-medium">
+                <p className="text-[#101817] mt-0.5 font-semibold">
                   {crew.bankAccountName || 'Not provided'}
                 </p>
               </div>
               <div>
-                <p className="text-[#4C5E57] font-semibold uppercase text-[10px] tracking-wider">
+                <p className="text-[#52645D] font-bold uppercase text-[10px] tracking-wider">
                   Bank Account (Masked)
                 </p>
-                <p className="text-[#101817] mt-0.5 font-mono">
+                <p className="text-[#101817] mt-0.5 font-mono font-semibold">
                   {crew.bankAccountMasked || 'Not provided'}
                 </p>
               </div>
               <div>
-                <p className="text-[#4C5E57] font-semibold uppercase text-[10px] tracking-wider">
+                <p className="text-[#52645D] font-bold uppercase text-[10px] tracking-wider">
                   IFSC Code
                 </p>
-                <p className="text-[#101817] mt-0.5 font-mono">
+                <p className="text-[#101817] mt-0.5 font-mono font-semibold">
                   {crew.bankIfscCode || 'Not provided'}
                 </p>
               </div>
             </div>
-          </div>
+          </Surface>
 
-          {/* Readiness Checklist + One-click Fast Approve */}
           <ReadinessChecklist
             crew={crew}
             onFastApprove={handleFastApprove}
@@ -753,15 +760,13 @@ export default function CrewDetailPage() {
             fastApproveSuccess={fastApproveSuccess}
           />
 
-          {/* Documents */}
-          <div className="ob-glass-surface rounded-2xl overflow-hidden">
-            <div className="p-4 border-b border-[#A3B197]/30 flex items-center justify-between">
-              <span className="text-xs font-bold text-[#101817]">
-                Documents ({crew.documents.length})
-              </span>
+          <Surface variant="data" className="overflow-hidden">
+            <SurfaceHeader>
+              <SurfaceTitle>Documents ({crew.documents.length})</SurfaceTitle>
               {crew.documents.length > 0 && (
-                <button
-                  type="button"
+                <Button
+                  variant="lime"
+                  size="xs"
                   onClick={() => {
                     setModalError(null);
                     const firstPending =
@@ -769,18 +774,17 @@ export default function CrewDetailPage() {
                       crew.documents[0];
                     setViewDoc(firstPending);
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-[#EAF2EF] hover:bg-[#D0DDD4] text-[#101817] text-[11px] font-bold inline-flex items-center gap-1.5"
+                  leftIcon={<Eye className="h-3.5 w-3.5" />}
                 >
-                  <Eye className="h-3.5 w-3.5" />
                   Start Fast Review
-                </button>
+                </Button>
               )}
-            </div>
+            </SurfaceHeader>
 
             {crew.documents.length === 0 ? (
-              <div className="p-10 text-center text-xs text-[#4C5E57]">No documents uploaded.</div>
+              <div className="p-10 text-center text-xs text-[#52645D]">No documents uploaded.</div>
             ) : (
-              <div className="divide-y divide-[#A3B197]/25">
+              <div className="divide-y divide-[#101817]/[0.07]">
                 {crew.documents.map((doc) => (
                   <DocumentRow
                     key={doc.id}
@@ -794,9 +798,8 @@ export default function CrewDetailPage() {
                 ))}
               </div>
             )}
-          </div>
+          </Surface>
 
-          {/* Final KYC decision */}
           <FinalDecisionCard crew={crew} />
 
           {activeDoc && (

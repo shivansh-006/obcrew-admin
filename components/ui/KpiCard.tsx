@@ -3,6 +3,7 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
 import { microgrammaBold } from '@/lib/fonts';
+import { cn } from '@/lib/utils';
 
 export interface KpiCardProps {
   title: string;
@@ -11,41 +12,60 @@ export interface KpiCardProps {
   subtitle?: React.ReactNode;
   action?: React.ReactNode;
   isLoading?: boolean;
-  variant?: 'default' | 'amber' | 'emerald' | 'rose' | 'blue' | 'gray';
+  variant?: 'default' | 'amber' | 'emerald' | 'rose' | 'blue' | 'gray' | 'charcoal';
   className?: string;
   valueClassName?: string;
 }
 
 const VARIANTS = {
   default: {
-    title: 'text-[#3A4B44]',
+    card: 'ob-clay-card',
+    title: 'text-[#394A43]',
     iconBox: 'bg-[#EAF2EF] text-[#101817]',
     value: 'text-[#101817]',
+    subtitle: 'text-[#52645D]',
   },
   amber: {
-    title: 'text-[#9A5B0E]',
-    iconBox: 'bg-[#E99A35]/20 text-[#9A5B0E]',
-    value: 'text-[#9A5B0E]',
+    card: 'ob-clay-card',
+    title: 'text-[#93550B]',
+    iconBox: 'bg-[#E99A35]/20 text-[#93550B]',
+    value: 'text-[#93550B]',
+    subtitle: 'text-[#52645D]',
   },
   emerald: {
+    card: 'ob-clay-card',
     title: 'text-[#1B744C]',
-    iconBox: 'bg-[#23865A]/15 text-[#1B744C]',
+    iconBox: 'bg-[#1B744C]/15 text-[#1B744C]',
     value: 'text-[#1B744C]',
+    subtitle: 'text-[#52645D]',
   },
   rose: {
+    card: 'ob-clay-card',
     title: 'text-[#C83731]',
-    iconBox: 'bg-[#D94B45]/15 text-[#C83731]',
+    iconBox: 'bg-[#C83731]/14 text-[#C83731]',
     value: 'text-[#C83731]',
+    subtitle: 'text-[#52645D]',
   },
   blue: {
-    title: 'text-[#1E2E2A]',
-    iconBox: 'bg-[#DCE8E2] text-[#1E2E2A]',
+    card: 'ob-clay-card',
+    title: 'text-[#15545B]',
+    iconBox: 'bg-[#1E6F78]/14 text-[#15545B]',
     value: 'text-[#101817]',
+    subtitle: 'text-[#52645D]',
   },
   gray: {
-    title: 'text-[#4C5E57]',
-    iconBox: 'bg-[#EAF2EF] text-[#4C5E57]',
-    value: 'text-[#3A4B44]',
+    card: 'ob-clay-card',
+    title: 'text-[#52645D]',
+    iconBox: 'bg-[#EAF2EF] text-[#52645D]',
+    value: 'text-[#394A43]',
+    subtitle: 'text-[#52645D]',
+  },
+  charcoal: {
+    card: 'ob-command-banner text-[#F3F7F4]',
+    title: 'text-[#A5B7AE]',
+    iconBox: 'bg-white/10 text-[#D5E24A]',
+    value: 'text-white',
+    subtitle: 'text-[#A5B7AE]',
   },
 };
 
@@ -72,24 +92,45 @@ export function KpiCard({
   const iconElement = renderIcon();
 
   return (
-    <div className={`ob-clay-card rounded-2xl px-5 py-4 ${className}`}>
-      <div className="flex items-start justify-between gap-2">
-        <p className={`text-[10.5px] font-bold uppercase tracking-[0.08em] font-michroma leading-tight break-words flex-1 min-w-0 ${v.title}`}>
+    <div className={cn('rounded-2xl px-5 py-4', v.card, className)}>
+      <div className="flex items-start justify-between gap-2.5">
+        <p
+          className={cn(
+            'text-[10.5px] font-bold uppercase tracking-[0.07em] leading-snug flex-1 min-w-0',
+            v.title
+          )}
+        >
           {title}
         </p>
         {iconElement && (
-          <div className={`ob-clay-icon p-2 rounded-xl shrink-0 ${v.iconBox}`}>
+          <div
+            className={cn(
+              'ob-clay-icon h-9 w-9 rounded-xl shrink-0 flex items-center justify-center',
+              v.iconBox
+            )}
+          >
             {iconElement}
           </div>
         )}
       </div>
 
-      <p className={`${microgrammaBold.className} text-2xl font-bold mt-2 tabular-nums ${v.value} ${valueClassName}`}>
-        {isLoading ? '—' : value}
-      </p>
+      {isLoading ? (
+        <div className="h-7 w-24 mt-2.5 rounded-lg bg-[#D5E2DB]/80 animate-pulse" />
+      ) : (
+        <p
+          className={cn(
+            microgrammaBold.className,
+            'text-lg sm:text-xl leading-[1.15] font-bold mt-3 tabular-nums truncate',
+            v.value,
+            valueClassName
+          )}
+        >
+          {value}
+        </p>
+      )}
 
-      {(subtitle || action) ? (
-        <div className="mt-1 flex items-center justify-between text-xs font-medium text-[#4C5E57] gap-2">
+      {(subtitle || action) && (
+        <div className={cn('mt-2 flex items-center justify-between text-xs font-medium gap-2', v.subtitle)}>
           {subtitle && (
             <div className="truncate">
               {typeof subtitle === 'string' ? <span>{subtitle}</span> : subtitle}
@@ -97,7 +138,7 @@ export function KpiCard({
           )}
           {action && <div className="ml-auto shrink-0">{action}</div>}
         </div>
-      ) : null}
+      )}
     </div>
   );
 }

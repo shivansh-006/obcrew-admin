@@ -2,10 +2,8 @@
 
 import React, { useState } from 'react';
 import {
-  X,
   CheckCircle2,
   AlertCircle,
-  Loader2,
   Building2,
   UserCheck,
   Lock,
@@ -20,6 +18,7 @@ import {
   usePayoutConfigQuery,
   useSettleVendorPayoutMutation,
 } from '@/hooks/useSettlements';
+import { Button, FormField, Input, Modal, Select } from '@/components/ui';
 
 export interface PayoutRecipient {
   type: 'CREW' | 'VENDOR';
@@ -77,9 +76,7 @@ export function PayoutConfirmationModal({
   const markCrewPaidMutation = useMarkCrewPaidMutation();
   const settleVendorPayoutMutation = useSettleVendorPayoutMutation();
 
-  if (!isOpen || !recipient) return null;
-
-  const isCrew = recipient.type === 'CREW';
+  const isCrew = recipient?.type === 'CREW';
   const autoEnabled = Boolean(payoutConfigQuery.data?.autoEnabled);
   const minPayoutAmount = payoutConfigQuery.data?.minPayoutAmount ?? 100;
   const effectiveMethod: 'AUTO' | 'MANUAL' = isCrew && payoutMethod === 'AUTO' ? 'AUTO' : 'MANUAL';
@@ -102,8 +99,8 @@ export function PayoutConfirmationModal({
     markCrewPaidMutation.isPending ||
     settleVendorPayoutMutation.isPending;
 
-  const bankReady = Boolean(recipient.bankDetailsComplete);
-  const belowMinAmount = recipient.pendingAmount < minPayoutAmount;
+  const bankReady = Boolean(recipient?.bankDetailsComplete);
+  const belowMinAmount = (recipient?.pendingAmount ?? 0) < minPayoutAmount;
   const canSubmitAuto =
     effectiveMethod === 'AUTO' &&
     isCurrentActionAuthorized &&
@@ -127,6 +124,7 @@ export function PayoutConfirmationModal({
 
   const handleConfirmPayout = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!recipient) return;
     setErrorMessage(null);
 
     if (!isCurrentActionAuthorized) {
@@ -157,12 +155,15 @@ export function PayoutConfirmationModal({
         setSuccessResult({
           payoutRecordId: res.payout.id,
           amountPaid: res.payout.amountPaid,
-          statusLabel: res.payout.status === 'PAID' ? 'Transferred & Paid' : 'Processing via RazorpayX',
+          statusLabel:
+            res.payout.status === 'PAID' ? 'Transferred & Paid' : 'Processing via RazorpayX',
           reference: res.payout.utr || res.payout.providerPayoutId,
         });
       } else if (isCrew) {
         if (!referenceNote.trim()) {
-          setErrorMessage('Bank transaction reference or UTR number is required for audit reconciliation.');
+          setErrorMessage(
+            'Bank transaction reference or UTR number is required for audit reconciliation.'
+          );
           return;
         }
         const res = await markCrewPaidMutation.mutateAsync({
@@ -182,7 +183,9 @@ export function PayoutConfirmationModal({
         });
       } else {
         if (!referenceNote.trim()) {
-          setErrorMessage('Bank transaction reference or UTR number is required for audit reconciliation.');
+          setErrorMessage(
+            'Bank transaction reference or UTR number is required for audit reconciliation.'
+          );
           return;
         }
         const res = await settleVendorPayoutMutation.mutateAsync({
@@ -200,296 +203,248 @@ export function PayoutConfirmationModal({
         });
       }
     } catch (err: any) {
-      setErrorMessage(
-        err?.message || 'Failed to process payout. Please try again.'
-      );
+      setErrorMessage(err?.message || 'Failed to process payout. Please try again.');
     }
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101817]/60 backdrop-blur-sm animate-in fade-in duration-150"
+    <Modal
+      isOpen={Boolean(isOpen && recipient)}
+      onClose={handleClose}
+      title={effectiveMethod === 'AUTO' ? 'Send Automated Payout' : 'Record External Disbursal'}
+      subtitle={isCrew ? 'Crew Payout Settlement' : 'Vendor Settlement Record'}
+      icon={isCrew ? <UserCheck className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
+      maxWidth="lg"
+      disableClose={isPending}
     >
-      <div className="relative w-full max-w-lg ob-glass-surface rounded-[24px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/60 bg-white/55">
-          <div className="flex items-center gap-2.5">
-            <div className="h-9 w-9 rounded-xl bg-[#101817] text-[#D5E24A] flex items-center justify-center shadow-xs">
-              {isCrew ? <UserCheck className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
+      {recipient &&
+        (successResult ? (
+          <div className="space-y-4 py-2 text-center">
+            <div className="h-12 w-12 rounded-full bg-[#1B744C]/15 text-[#1B744C] flex items-center justify-center mx-auto border border-[#1B744C]/30">
+              <CheckCircle2 className="h-6 w-6" />
             </div>
-            <div>
-              <h3 className={`${microgrammaBold.className} text-sm font-bold text-[#101817] tracking-wide`}>
-                {effectiveMethod === 'AUTO' ? 'Send Automated Payout' : 'Record External Disbursal'}
-              </h3>
-              <p className="text-[11px] font-medium text-[#4C5E57]">
-                {isCrew ? 'Crew Payout Settlement' : 'Vendor Settlement Record'}
+            <div className="space-y-1">
+              <h4 className={`${microgrammaBold.className} text-base font-bold text-[#101817]`}>
+                {successResult.statusLabel}
+              </h4>
+              <p className="text-xs font-medium text-[#52645D] max-w-xs mx-auto">
+                The payout record has been saved to the audit ledger.
               </p>
             </div>
-          </div>
-          <button
-            onClick={handleClose}
-            disabled={isPending}
-            aria-label="Close payout dialog"
-            className="p-1.5 rounded-xl text-[#4C5E57] hover:text-[#101817] hover:bg-white/80 transition-colors disabled:opacity-40"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
 
-        <div className="p-6 space-y-5">
-          {successResult ? (
-            <div className="space-y-4 py-2 text-center animate-in fade-in duration-200">
-              <div className="h-12 w-12 rounded-full bg-[#23865A]/15 text-[#1B744C] flex items-center justify-center mx-auto border border-[#23865A]/30">
-                <CheckCircle2 className="h-6 w-6" />
+            <div className="ob-inset-panel rounded-2xl p-4 text-left space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#52645D]">Payee:</span>
+                <span className="font-bold text-[#101817]">{recipient.name}</span>
               </div>
-              <div className="space-y-1">
-                <h4 className={`${microgrammaBold.className} text-base font-bold text-[#101817]`}>
-                  {successResult.statusLabel}
-                </h4>
-                <p className="text-xs font-medium text-[#4C5E57] max-w-xs mx-auto">
-                  The payout record has been saved to the audit ledger.
-                </p>
+              <div className="flex justify-between">
+                <span className="text-[#52645D]">Amount:</span>
+                <span className="font-bold text-[#1B744C] tabular-nums">
+                  {formatCurrency(successResult.amountPaid)}
+                </span>
               </div>
-
-              <div className="ob-clay-row rounded-xl p-4 text-left space-y-2 text-xs">
-                <div className="flex justify-between">
-                  <span className="text-[#4C5E57]">Payee:</span>
-                  <span className="font-semibold text-[#101817]">{recipient.name}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#4C5E57]">Amount:</span>
-                  <span className="font-bold text-[#1B744C]">
-                    {formatCurrency(successResult.amountPaid)}
-                  </span>
-                </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-[#52645D]">Record ID:</span>
+                <span className="font-mono text-[11px] text-[#101817] truncate max-w-[210px]">
+                  {successResult.payoutRecordId}
+                </span>
+              </div>
+              {successResult.reference && (
                 <div className="flex justify-between gap-2">
-                  <span className="text-[#4C5E57]">Record ID:</span>
-                  <span className="font-mono text-[10px] text-[#101817] truncate max-w-[210px]">
-                    {successResult.payoutRecordId}
+                  <span className="text-[#52645D]">Reference / UTR:</span>
+                  <span className="font-mono text-[#101817] truncate max-w-[210px]">
+                    {successResult.reference}
                   </span>
                 </div>
-                {successResult.reference && (
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#4C5E57]">Reference / UTR:</span>
-                    <span className="font-mono text-[#101817] truncate max-w-[210px]">
-                      {successResult.reference}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleClose}
-                className="ob-clay-btn-lime w-full py-2.5 rounded-xl text-xs font-bold"
-              >
-                Done
-              </button>
+              )}
             </div>
-          ) : (
-            <form onSubmit={handleConfirmPayout} className="space-y-4">
-              {isCrew && (
-                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/60 border border-white/80">
-                  <button
-                    type="button"
-                    onClick={() => setPayoutMethod('AUTO')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
-                      payoutMethod === 'AUTO'
-                        ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
-                        : 'text-[#3A4B44] hover:bg-white/80'
-                    }`}
-                  >
-                    <Zap className="h-3.5 w-3.5" />
-                    RazorpayX Auto
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPayoutMethod('MANUAL')}
-                    className={`py-2 px-3 rounded-lg text-xs font-bold transition-all ${
-                      payoutMethod === 'MANUAL'
-                        ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
-                        : 'text-[#3A4B44] hover:bg-white/80'
-                    }`}
-                  >
-                    Manual Record
-                  </button>
-                </div>
-              )}
 
-              {effectiveMethod === 'MANUAL' ? (
-                <div className="p-3 rounded-xl bg-white/65 border border-white/85 text-[#101817] text-xs">
-                  <p className="font-bold">Manual Payout Record Audit</p>
-                  <p className="text-[11px] font-medium text-[#4C5E57] mt-0.5 leading-relaxed">
-                    This action records an externally completed transaction (Bank NEFT/RTGS or UPI). It does <strong>not</strong> initiate an automatic banking disbursement or money transfer.
-                  </p>
-                </div>
-              ) : (
-                <div className="p-3 rounded-xl bg-white/65 border border-white/85 text-[#101817] text-xs">
-                  <p className="font-bold">RazorpayX Direct Bank Transfer</p>
-                  <p className="text-[11px] font-medium text-[#4C5E57] mt-0.5 leading-relaxed">
-                    Earnings are locked in <strong>PROCESSING</strong> and automatically marked <strong>PAID</strong> once RazorpayX confirms the bank transfer via webhook.
-                  </p>
-                </div>
-              )}
-
-              <div className="ob-clay-row p-4 rounded-xl space-y-2">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="text-[10px] font-bold text-[#4C5E57] uppercase tracking-wider block">
-                      Payee Information
-                    </span>
-                    <p className="text-sm font-bold text-[#101817] mt-0.5 truncate">{recipient.name}</p>
-                    <p className="text-xs font-medium text-[#3A4B44]">
-                      A/C: {recipient.bankAccountMasked || 'Not provided'}
-                      {recipient.bankIfscCode ? ` · ${recipient.bankIfscCode}` : ''}
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <span className="text-[10px] font-bold text-[#4C5E57] uppercase tracking-wider block">
-                      Net Payable
-                    </span>
-                    <span className="text-lg font-bold text-[#1B744C] tabular-nums block mt-0.5">
-                      {formatCurrency(recipient.pendingAmount)}
-                    </span>
-                    {recipient.pendingJobsCount !== undefined && (
-                      <span className="text-[11px] font-medium text-[#4C5E57]">
-                        {recipient.pendingJobsCount} pending job(s)
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {!isCurrentActionAuthorized && (
-                <div className="p-3 rounded-xl bg-[#E99A35]/15 border border-[#E99A35]/40 text-[#9A5B0E] text-xs flex items-start gap-2">
-                  <Lock className="h-4 w-4 shrink-0 mt-0.5" />
-                  <p>Your account role is not authorized to settle payouts.</p>
-                </div>
-              )}
-
-              {effectiveMethod === 'AUTO' && !autoEnabled && (
-                <div className="p-3 rounded-xl bg-[#E99A35]/15 border border-[#E99A35]/40 text-[#9A5B0E] text-xs flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <p>
-                    RazorpayX automated payouts are not configured yet on the backend. Add <code>PAYOUT_AUTO_ENABLED=true</code> and your <code>RAZORPAYX_*</code> keys, or switch to <strong>Manual Record</strong>.
-                  </p>
-                </div>
-              )}
-
-              {effectiveMethod === 'AUTO' && autoEnabled && !bankReady && (
-                <div className="p-3 rounded-xl bg-[#D94B45]/12 border border-[#D94B45]/35 text-[#A92F29] text-xs flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <p>Account holder name, bank account number, and IFSC code are required before sending an automated payout.</p>
-                </div>
-              )}
-
-              {effectiveMethod === 'AUTO' && autoEnabled && bankReady && belowMinAmount && (
-                <div className="p-3 rounded-xl bg-[#E99A35]/15 border border-[#E99A35]/40 text-[#9A5B0E] text-xs flex items-start gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <p>Minimum automated payout amount is {formatCurrency(minPayoutAmount)}.</p>
-                </div>
-              )}
-
-              {effectiveMethod === 'AUTO' ? (
-                <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-[#101817] block">Transfer Mode</label>
-                  <select
-                    value={transferMode}
-                    onChange={(e) => setTransferMode(e.target.value as 'IMPS' | 'NEFT' | 'RTGS')}
-                    className="w-full px-3 py-2 text-xs font-semibold bg-white/85 border border-white text-[#101817] rounded-xl outline-none focus:ring-2 focus:ring-[#D5E24A]/50"
-                  >
-                    <option value="IMPS">IMPS (Instant 24×7)</option>
-                    <option value="NEFT">NEFT</option>
-                    <option value="RTGS">RTGS</option>
-                  </select>
-                </div>
-              ) : null}
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-[#101817] flex items-center justify-between">
-                  <span>
-                    {effectiveMethod === 'AUTO' ? 'Internal Note (Optional)' : 'Bank UTR / UPI Reference '}
-                    {effectiveMethod === 'MANUAL' && <span className="text-[#C83731]">*</span>}
-                  </span>
-                  <span className="text-[10px] text-[#4C5E57] font-medium">Audit trail</span>
-                </label>
-                <input
-                  type="text"
-                  required={effectiveMethod === 'MANUAL'}
-                  placeholder={
-                    effectiveMethod === 'AUTO'
-                      ? 'Optional note for payout record'
-                      : 'e.g. NEFT-AXIS-982341203 or UPI-REF-123456'
-                  }
-                  value={referenceNote}
-                  onChange={(e) => setReferenceNote(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-white/85 border border-white text-[#101817] placeholder:text-[#5C6F67] rounded-xl outline-none focus:border-[#101817]/40 focus:ring-2 focus:ring-[#D5E24A]/45 transition-all font-mono"
-                />
-              </div>
-
-              {isCrew && (
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-[#101817] block">
-                      Period Start <span className="text-[#C83731]">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={periodStart}
-                      onChange={(e) => setPeriodStart(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white/85 border border-white text-[#101817] rounded-xl outline-none focus:ring-2 focus:ring-[#D5E24A]/45"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-[#101817] block">
-                      Period End <span className="text-[#C83731]">*</span>
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={periodEnd}
-                      onChange={(e) => setPeriodEnd(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs bg-white/85 border border-white text-[#101817] rounded-xl outline-none focus:ring-2 focus:ring-[#D5E24A]/45"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {errorMessage && (
-                <div className="flex items-start gap-2 p-3 bg-[#D94B45]/12 border border-[#D94B45]/35 rounded-xl text-xs text-[#A92F29]">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <p>{errorMessage}</p>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/60">
+            <Button variant="lime" size="md" className="w-full" onClick={handleClose}>
+              Done
+            </Button>
+          </div>
+        ) : (
+          <form onSubmit={handleConfirmPayout} className="space-y-4">
+            {isCrew && (
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white border border-[#101817]/10">
                 <button
                   type="button"
-                  onClick={handleClose}
-                  disabled={isPending}
-                  className="px-4 py-2 text-xs font-semibold text-[#3A4B44] hover:bg-white/80 rounded-xl transition-colors disabled:opacity-50"
+                  onClick={() => setPayoutMethod('AUTO')}
+                  className={`py-2 px-3 rounded-lg text-xs leading-[1.4] font-bold flex items-center justify-center gap-1.5 transition-[background-color,color,box-shadow] duration-150 ${
+                    payoutMethod === 'AUTO'
+                      ? 'bg-[#101817] text-[#D5E24A] shadow-xs'
+                      : 'text-[#394A43] hover:bg-[#EAF2EF]'
+                  }`}
                 >
-                  Cancel
+                  <Zap className="h-3.5 w-3.5" />
+                  RazorpayX Auto
                 </button>
                 <button
-                  type="submit"
-                  disabled={isPending || (effectiveMethod === 'AUTO' ? !canSubmitAuto : !canSubmitManual)}
-                  className={
-                    effectiveMethod === 'AUTO'
-                      ? 'ob-clay-btn-lime px-4 py-2 text-xs font-bold rounded-xl flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed'
-                      : 'px-4 py-2 bg-[#1F8A5B] hover:bg-[#187049] text-white text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed'
-                  }
+                  type="button"
+                  onClick={() => setPayoutMethod('MANUAL')}
+                  className={`py-2 px-3 rounded-lg text-xs leading-[1.4] font-bold transition-[background-color,color,box-shadow] duration-150 ${
+                    payoutMethod === 'MANUAL'
+                      ? 'bg-[#101817] text-[#D5E24A] shadow-xs'
+                      : 'text-[#394A43] hover:bg-[#EAF2EF]'
+                  }`}
                 >
-                  {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  {effectiveMethod === 'AUTO' ? 'Send via RazorpayX' : 'Record Payout'}
+                  Manual Record
                 </button>
               </div>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
+            )}
+
+            {effectiveMethod === 'MANUAL' ? (
+              <div className="ob-inset-panel p-3.5 rounded-xl text-[#101817] text-xs">
+                <p className="font-bold">Manual Payout Record Audit</p>
+                <p className="text-[11px] font-medium text-[#52645D] mt-0.5 leading-relaxed">
+                  This action records an externally completed transaction (Bank NEFT/RTGS or UPI). It does <strong>not</strong> initiate an automatic banking disbursement or money transfer.
+                </p>
+              </div>
+            ) : (
+              <div className="ob-inset-panel p-3.5 rounded-xl text-[#101817] text-xs">
+                <p className="font-bold">RazorpayX Direct Bank Transfer</p>
+                <p className="text-[11px] font-medium text-[#52645D] mt-0.5 leading-relaxed">
+                  Earnings are locked in <strong>PROCESSING</strong> and automatically marked <strong>PAID</strong> once RazorpayX confirms the bank transfer via webhook.
+                </p>
+              </div>
+            )}
+
+            <div className="rounded-2xl border border-[#101817]/10 bg-white p-4 space-y-2 shadow-2xs">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-[#52645D] uppercase tracking-wider block">
+                    Payee Information
+                  </span>
+                  <p className="text-sm font-bold text-[#101817] mt-0.5 truncate">{recipient.name}</p>
+                  <p className="text-xs font-mono text-[#394A43]">
+                    A/C: {recipient.bankAccountMasked || 'Not provided'}
+                    {recipient.bankIfscCode ? ` · ${recipient.bankIfscCode}` : ''}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="text-[10px] font-bold text-[#52645D] uppercase tracking-wider block">
+                    Net Payable
+                  </span>
+                  <span className="text-lg font-bold text-[#1B744C] tabular-nums block mt-0.5">
+                    {formatCurrency(recipient.pendingAmount)}
+                  </span>
+                  {recipient.pendingJobsCount !== undefined && (
+                    <span className="text-[11px] font-medium text-[#52645D]">
+                      {recipient.pendingJobsCount} pending job(s)
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {!isCurrentActionAuthorized && (
+              <div className="p-3 rounded-xl bg-[#E99A35]/15 border border-[#E99A35]/40 text-[#93550B] text-xs flex items-start gap-2">
+                <Lock className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>Your account role is not authorized to settle payouts.</p>
+              </div>
+            )}
+
+            {effectiveMethod === 'AUTO' && !autoEnabled && (
+              <div className="p-3 rounded-xl bg-[#E99A35]/15 border border-[#E99A35]/40 text-[#93550B] text-xs flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>
+                  RazorpayX automated payouts are not configured yet on the backend. Add <code>PAYOUT_AUTO_ENABLED=true</code> and your <code>RAZORPAYX_*</code> keys, or switch to <strong>Manual Record</strong>.
+                </p>
+              </div>
+            )}
+
+            {effectiveMethod === 'AUTO' && autoEnabled && !bankReady && (
+              <div className="p-3 rounded-xl bg-[#C83731]/10 border border-[#C83731]/30 text-[#C83731] text-xs flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>
+                  Account holder name, bank account number, and IFSC code are required before sending an automated payout.
+                </p>
+              </div>
+            )}
+
+            {effectiveMethod === 'AUTO' && autoEnabled && bankReady && belowMinAmount && (
+              <div className="p-3 rounded-xl bg-[#E99A35]/15 border border-[#E99A35]/40 text-[#93550B] text-xs flex items-start gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>Minimum automated payout amount is {formatCurrency(minPayoutAmount)}.</p>
+              </div>
+            )}
+
+            {effectiveMethod === 'AUTO' && (
+              <FormField label="Transfer Mode">
+                <Select
+                  value={transferMode}
+                  onChange={(e) => setTransferMode(e.target.value as 'IMPS' | 'NEFT' | 'RTGS')}
+                >
+                  <option value="IMPS">IMPS (Instant 24×7)</option>
+                  <option value="NEFT">NEFT</option>
+                  <option value="RTGS">RTGS</option>
+                </Select>
+              </FormField>
+            )}
+
+            <FormField
+              label={effectiveMethod === 'AUTO' ? 'Internal Note (Optional)' : 'Bank UTR / UPI Reference'}
+              required={effectiveMethod === 'MANUAL'}
+              hint="Recorded in the permanent financial audit trail"
+            >
+              <Input
+                type="text"
+                required={effectiveMethod === 'MANUAL'}
+                placeholder={
+                  effectiveMethod === 'AUTO'
+                    ? 'Optional note for payout record'
+                    : 'e.g. NEFT-AXIS-982341203 or UPI-REF-123456'
+                }
+                value={referenceNote}
+                onChange={(e) => setReferenceNote(e.target.value)}
+                className="font-mono"
+              />
+            </FormField>
+
+            {isCrew && (
+              <div className="grid grid-cols-2 gap-3">
+                <FormField label="Period Start" required>
+                  <Input
+                    type="date"
+                    required
+                    value={periodStart}
+                    onChange={(e) => setPeriodStart(e.target.value)}
+                  />
+                </FormField>
+                <FormField label="Period End" required>
+                  <Input
+                    type="date"
+                    required
+                    value={periodEnd}
+                    onChange={(e) => setPeriodEnd(e.target.value)}
+                  />
+                </FormField>
+              </div>
+            )}
+
+            {errorMessage && (
+              <div className="flex items-start gap-2 p-3 bg-[#C83731]/10 border border-[#C83731]/30 rounded-xl text-xs font-medium text-[#C83731]">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <p>{errorMessage}</p>
+              </div>
+            )}
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-[#101817]/10">
+              <Button variant="secondary" size="sm" onClick={handleClose} disabled={isPending}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant={effectiveMethod === 'AUTO' ? 'lime' : 'success'}
+                size="sm"
+                loading={isPending}
+                disabled={isPending || (effectiveMethod === 'AUTO' ? !canSubmitAuto : !canSubmitManual)}
+              >
+                {effectiveMethod === 'AUTO' ? 'Send via RazorpayX' : 'Record Payout'}
+              </Button>
+            </div>
+          </form>
+        ))}
+    </Modal>
   );
 }

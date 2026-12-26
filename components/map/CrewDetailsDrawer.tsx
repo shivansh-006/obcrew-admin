@@ -1,24 +1,164 @@
 'use client';
+
 import { X, MapPin, Navigation, Clock3, BriefcaseBusiness } from 'lucide-react';
+import { microgrammaBold } from '@/lib/fonts';
+import { Badge } from '@/components/ui/Badge';
 import type { ActiveDispatch, ConnectionStatus, CrewLocationUpdate } from '@/types/spatial-telemetry';
 
-const statusName = { AVAILABLE: 'Available', EN_ROUTE: 'En route', ON_JOB: 'On job' };
+const statusName = {
+  AVAILABLE: 'Available',
+  EN_ROUTE: 'En route',
+  ON_JOB: 'On job',
+};
 
-export function CrewDetailsDrawer({ crew, dispatch, connection, onClose }: { crew: CrewLocationUpdate | undefined; dispatch: ActiveDispatch | undefined; connection: ConnectionStatus; onClose: () => void }) {
+export function CrewDetailsDrawer({
+  crew,
+  dispatch,
+  connection,
+  onClose,
+}: {
+  crew: CrewLocationUpdate | undefined;
+  dispatch: ActiveDispatch | undefined;
+  connection: ConnectionStatus;
+  onClose: () => void;
+}) {
   if (!crew) return null;
-  return <aside className="absolute inset-y-0 right-0 z-[500] w-full max-w-sm overflow-y-auto border-l border-[#A3B197]/40 bg-white shadow-2xl sm:relative sm:inset-auto sm:z-10 sm:w-80 sm:shrink-0 sm:shadow-none">
-    <div className="flex items-start justify-between border-b border-[#A3B197]/30 p-5"><div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#23865A]">Crew surveillance</p><h2 className="mt-1 text-lg font-bold text-[#2A2720]">{crew.name}</h2><p className="mt-1 text-xs text-[#78857F]">{crew.role === 'DRIVER' ? 'Driver' : 'Roadside mechanic'} · {crew.crewId}</p></div><button aria-label="Close crew details" onClick={onClose} className="rounded-lg p-2 text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]"><X size={18} /></button></div>
-    <div className="space-y-5 p-5">
-      <section><p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#78857F]">Live information</p><div className="space-y-3 text-sm">
-        <Info icon={<MapPin size={15} />} label="Coordinates" value={`${crew.lat.toFixed(5)}, ${crew.lng.toFixed(5)}`} />
-        <Info icon={<Navigation size={15} />} label="Heading" value={crew.heading === undefined ? 'Not supplied' : `${Math.round(crew.heading)}°`} />
-        <Info icon={<Clock3 size={15} />} label="GPS timestamp" value={crew.timestamp ? new Date(crew.timestamp).toLocaleString() : 'Not supplied'} />
-        <div className="flex items-center justify-between"><span className="text-[#78857F]">Backend status</span><span className="rounded-full bg-[#EAF2EF] border border-[#A3B197]/45 px-2.5 py-1 text-xs font-semibold text-[#263431]">{statusName[crew.status]}</span></div>
-        <div className="flex items-center justify-between"><span className="text-[#78857F]">Connection</span><span className="text-xs font-semibold text-[#263431]">{connection.replace('_', ' ')}</span></div>
-      </div></section>
-      <section className="border-t border-[#A3B197]/30 pt-4"><p className="mb-3 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#78857F]"><BriefcaseBusiness size={13} />Active booking</p>{dispatch ? <div className="space-y-3 text-sm"><div className="font-bold text-[#2A2720]">{dispatch.bookingId}</div><Info label="Service / status" value={`${dispatch.serviceType} · ${dispatch.status.replace('_', ' ')}`} /><Info label="Customer" value={dispatch.customer.name || 'Not provided'} /><Info label="Pickup" value={dispatch.pickup.address || 'Address not provided'} /><Info label="Pickup coordinates" value={`${dispatch.pickup.lat}, ${dispatch.pickup.lng}`} /><Info label="Destination" value={dispatch.destination?.address || 'Not provided'} />{dispatch.destination && <Info label="Destination coordinates" value={dispatch.destination.lat === null || dispatch.destination.lng === null ? 'Not provided' : `${dispatch.destination.lat}, ${dispatch.destination.lng}`} />}</div> : <p className="rounded-xl bg-[#EAF2EF] p-3 text-xs leading-5 text-[#78857F]">No active dispatch associated with this crew in the current results.</p>}</section>
-    </div>
-  </aside>;
+
+  return (
+    <aside className="absolute inset-y-2 right-2 z-[500] w-[calc(100%-1rem)] max-w-sm overflow-y-auto custom-scrollbar rounded-2xl border border-white/75 bg-[#F5F9F6]/95 backdrop-blur-2xl shadow-2xl sm:relative sm:inset-auto sm:z-10 sm:my-3 sm:mr-3 sm:w-80 sm:shrink-0">
+      <div className="flex items-start justify-between border-b border-[#101817]/10 bg-white/80 p-4 sm:p-5">
+        <div className="min-w-0 pr-2">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#1B744C]">
+            Crew Surveillance
+          </p>
+          <h2 className={`${microgrammaBold.className} mt-1 text-base font-bold text-[#101817] truncate`}>
+            {crew.name}
+          </h2>
+          <p className="mt-0.5 text-[11px] font-mono text-[#52645D] truncate">
+            {crew.role === 'DRIVER' ? 'Driver' : 'Roadside mechanic'} · {crew.crewId}
+          </p>
+        </div>
+        <button
+          type="button"
+          aria-label="Close crew details"
+          onClick={onClose}
+          className="rounded-xl p-2 text-[#52645D] hover:text-[#101817] hover:bg-[#EAF2EF] transition-colors"
+        >
+          <X size={16} />
+        </button>
+      </div>
+
+      <div className="space-y-4 p-4 sm:p-5">
+        <section className="space-y-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#52645D]">
+            Live Telemetry
+          </p>
+          <div className="ob-inset-panel rounded-xl p-3 space-y-2.5 text-xs">
+            <Info
+              icon={<MapPin size={14} />}
+              label="Coordinates"
+              value={`${crew.lat.toFixed(5)}, ${crew.lng.toFixed(5)}`}
+              mono
+            />
+            <Info
+              icon={<Navigation size={14} />}
+              label="Heading"
+              value={crew.heading === undefined ? 'Not supplied' : `${Math.round(crew.heading)}°`}
+              mono
+            />
+            <Info
+              icon={<Clock3 size={14} />}
+              label="GPS Timestamp"
+              value={crew.timestamp ? new Date(crew.timestamp).toLocaleString() : 'Not supplied'}
+            />
+          </div>
+
+          <div className="flex items-center justify-between text-xs pt-1">
+            <span className="text-[#52645D] font-medium">Backend status</span>
+            <Badge
+              variant={
+                crew.status === 'ON_JOB'
+                  ? 'charcoal'
+                  : crew.status === 'EN_ROUTE'
+                    ? 'amber'
+                    : 'emerald'
+              }
+              size="xs"
+            >
+              {statusName[crew.status]}
+            </Badge>
+          </div>
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[#52645D] font-medium">Connection</span>
+            <span className="text-xs font-bold text-[#101817] capitalize">
+              {connection.replace('_', ' ')}
+            </span>
+          </div>
+        </section>
+
+        <section className="border-t border-[#101817]/10 pt-4 space-y-3">
+          <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#52645D]">
+            <BriefcaseBusiness size={13} />
+            Active Booking
+          </p>
+          {dispatch ? (
+            <div className="ob-inset-panel rounded-xl p-3.5 space-y-2.5 text-xs">
+              <div className="font-mono font-bold text-[#101817]">{dispatch.bookingId}</div>
+              <Info
+                label="Service / Status"
+                value={`${dispatch.serviceType} · ${dispatch.status.replace('_', ' ')}`}
+              />
+              <Info label="Customer" value={dispatch.customer.name || 'Not provided'} />
+              <Info label="Pickup" value={dispatch.pickup.address || 'Address not provided'} />
+              <Info
+                label="Pickup Coordinates"
+                value={`${dispatch.pickup.lat}, ${dispatch.pickup.lng}`}
+                mono
+              />
+              <Info label="Destination" value={dispatch.destination?.address || 'Not provided'} />
+              {dispatch.destination && (
+                <Info
+                  label="Destination Coordinates"
+                  value={
+                    dispatch.destination.lat === null || dispatch.destination.lng === null
+                      ? 'Not provided'
+                      : `${dispatch.destination.lat}, ${dispatch.destination.lng}`
+                  }
+                  mono
+                />
+              )}
+            </div>
+          ) : (
+            <p className="ob-inset-panel rounded-xl p-3 text-xs leading-relaxed text-[#52645D]">
+              No active dispatch associated with this crew in the current results.
+            </p>
+          )}
+        </section>
+      </div>
+    </aside>
+  );
 }
 
-function Info({ icon, label, value }: { icon?: React.ReactNode; label: string; value: string }) { return <div className="flex gap-2"><span className="mt-0.5 text-[#78857F]">{icon}</span><div className="min-w-0"><p className="text-[11px] text-[#78857F]">{label}</p><p className="break-words text-xs font-medium leading-5 text-[#263431]">{value}</p></div></div>; }
+function Info({
+  icon,
+  label,
+  value,
+  mono = false,
+}: {
+  icon?: React.ReactNode;
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="flex gap-2">
+      {icon && <span className="mt-0.5 text-[#52645D] shrink-0">{icon}</span>}
+      <div className="min-w-0">
+        <p className="text-[10px] font-bold uppercase text-[#52645D]">{label}</p>
+        <p className={`break-words text-xs font-semibold text-[#101817] ${mono ? 'font-mono' : ''}`}>
+          {value}
+        </p>
+      </div>
+    </div>
+  );
+}

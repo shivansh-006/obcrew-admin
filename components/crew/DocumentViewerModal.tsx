@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { getDocumentFile, type CrewDocument } from '@/lib/crew-api';
 import { CrewErrorState } from '@/components/crew/CrewErrorState';
+import { Badge, Button } from '@/components/ui';
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
@@ -114,7 +115,6 @@ export function DocumentViewerModal({
     };
   }, [selfieBlob]);
 
-  // Reset per-document UI when navigating between docs
   useEffect(() => {
     setZoom(1);
     setFitWidth(null);
@@ -131,7 +131,6 @@ export function DocumentViewerModal({
     if (hasNext && onSelectDoc) onSelectDoc(docs[currentIndex + 1]);
   };
 
-  // Keyboard shortcuts: Esc, ←/→ navigate, A accept, R reject
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -214,7 +213,7 @@ export function DocumentViewerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#101817]/70 backdrop-blur-sm p-3 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0B1211]/75 backdrop-blur-sm p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -223,20 +222,31 @@ export function DocumentViewerModal({
         role="dialog"
         aria-modal="true"
         aria-label={`${formatLabel(doc.docType)} preview`}
-        className="w-full max-w-5xl max-h-[92vh] flex flex-col bg-white rounded-2xl border border-[#A3B197]/50 shadow-2xl overflow-hidden"
+        className="w-full max-w-5xl max-h-[92vh] flex flex-col bg-white rounded-[24px] border border-white/80 shadow-[0_30px_70px_-20px_rgba(11,18,17,0.75)] overflow-hidden"
       >
         {/* Header */}
-        <div className="px-4 py-3 border-b border-[#A3B197]/35 bg-[#EAF2EF] flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <FileText className="h-4 w-4 text-[#4C5E57] shrink-0" />
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#101817]/10 bg-[#F4F8F5] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="h-8 w-8 rounded-xl bg-[#101817] text-[#D5E24A] flex items-center justify-center shrink-0">
+              <FileText className="h-4 w-4" />
+            </div>
             <span className="text-sm font-bold text-[#101817] truncate">
               {formatLabel(doc.docType)}
             </span>
-            <span className="px-2 py-0.5 rounded border border-[#A3B197]/50 bg-white text-[10px] font-bold uppercase text-[#263431]">
+            <Badge
+              variant={
+                doc.status === 'ACCEPTED'
+                  ? 'emerald'
+                  : doc.status === 'REJECTED'
+                    ? 'rose'
+                    : 'neutral'
+              }
+              size="xs"
+            >
               {formatLabel(doc.status)}
-            </span>
+            </Badge>
             {docs.length > 1 && currentIndex >= 0 && (
-              <span className="text-[11px] font-mono text-[#4C5E57]">
+              <span className="text-[11px] font-mono font-semibold text-[#52645D]">
                 {currentIndex + 1} / {docs.length}
               </span>
             )}
@@ -244,54 +254,56 @@ export function DocumentViewerModal({
 
           <div className="flex items-center gap-1.5">
             {canCompare && (
-              <button
-                type="button"
+              <Button
+                variant={showCompare ? 'charcoal' : 'secondary'}
+                size="xs"
                 onClick={() => setShowCompare((v) => !v)}
-                className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
-                  showCompare
-                    ? 'bg-[#101817] text-[#D5E24A] border-[#101817]'
-                    : 'bg-white text-[#263431] border-[#A3B197]/50 hover:bg-white/80'
-                }`}
+                leftIcon={<Columns2 className="h-3.5 w-3.5" />}
                 title="Compare side-by-side with Profile Photo"
               >
-                <Columns2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Compare Selfie</span>
-              </button>
+              </Button>
             )}
 
             {isImage && fileUrl && (
               <>
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="xs"
                   onClick={zoomOut}
                   disabled={zoom <= MIN_ZOOM}
                   title="Zoom out"
-                  className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40"
+                  aria-label="Zoom out"
+                  className="px-2"
                 >
-                  <ZoomOut className="h-4 w-4" />
-                </button>
-                <span className="w-11 text-center text-xs font-semibold text-[#263431] tabular-nums">
+                  <ZoomOut className="h-3.5 w-3.5" />
+                </Button>
+                <span className="w-11 text-center text-xs font-bold text-[#101817] tabular-nums">
                   {Math.round(zoom * 100)}%
                 </span>
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="xs"
                   onClick={zoomIn}
                   disabled={zoom >= MAX_ZOOM}
                   title="Zoom in"
-                  className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40"
+                  aria-label="Zoom in"
+                  className="px-2"
                 >
-                  <ZoomIn className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
+                  <ZoomIn className="h-3.5 w-3.5" />
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="xs"
                   onClick={resetZoom}
                   disabled={zoom === 1}
                   title="Reset zoom"
-                  className="p-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-[#263431] hover:bg-[#EAF2EF] disabled:opacity-40"
+                  aria-label="Reset zoom"
+                  className="px-2"
                 >
-                  <RotateCcw className="h-4 w-4" />
-                </button>
-                <span className="w-px h-5 bg-[#A3B197]/40 mx-0.5" />
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </Button>
+                <span className="w-px h-5 bg-[#101817]/15 mx-0.5" />
               </>
             )}
 
@@ -300,28 +312,30 @@ export function DocumentViewerModal({
               onClick={onClose}
               title="Close (Esc)"
               aria-label="Close document preview"
-              className="p-1.5 rounded-lg text-[#4C5E57] hover:text-[#101817] hover:bg-white"
+              className="p-1.5 rounded-xl text-[#52645D] hover:text-[#101817] hover:bg-[#101817]/[0.06]"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Body */}
+        {/* Dark Inspection Studio Viewport */}
         <div
           ref={viewportRef}
-          className={`flex-1 min-h-[55vh] max-h-[66vh] bg-[#EAF2EF]/60 overflow-auto ${
-            showCompare && canCompare ? 'grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-[#A3B197]/40' : 'flex'
+          className={`flex-1 min-h-[55vh] max-h-[66vh] bg-[#0E1715] overflow-auto custom-scrollbar ${
+            showCompare && canCompare
+              ? 'grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-white/10'
+              : 'flex'
           }`}
         >
-          <div className={`flex overflow-auto ${showCompare && canCompare ? 'h-full p-2' : 'w-full h-full'}`}>
+          <div className={`flex overflow-auto ${showCompare && canCompare ? 'h-full p-3' : 'w-full h-full'}`}>
             {isPending ? (
-              <div className="m-auto flex items-center gap-2 text-xs text-[#4C5E57]">
-                <Loader2 className="h-4 w-4 animate-spin text-[#101817]" />
+              <div className="m-auto flex items-center gap-2 text-xs text-[#A5B7AE]">
+                <Loader2 className="h-4 w-4 animate-spin text-[#D5E24A]" />
                 Loading document…
               </div>
             ) : isError ? (
-              <div className="m-auto">
+              <div className="m-auto bg-white rounded-2xl">
                 <CrewErrorState
                   error={error}
                   onRetry={() => refetch()}
@@ -329,12 +343,13 @@ export function DocumentViewerModal({
                 />
               </div>
             ) : !fileUrl ? null : isImage ? (
+              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={fileUrl}
                 alt={formatLabel(doc.docType)}
                 onLoad={handleImageLoad}
                 style={fitWidth ? { width: fitWidth * zoom } : undefined}
-                className={`m-auto p-3 max-w-none ${fitWidth ? '' : 'invisible'}`}
+                className={`m-auto p-3 max-w-none rounded-lg ${fitWidth ? '' : 'invisible'}`}
               />
             ) : isPdf ? (
               <iframe
@@ -344,11 +359,11 @@ export function DocumentViewerModal({
               />
             ) : (
               <div className="m-auto flex flex-col items-center gap-3 text-center px-6">
-                <p className="text-xs text-[#4C5E57]">Preview not available for this file type.</p>
+                <p className="text-xs text-[#A5B7AE]">Preview not available for this file type.</p>
                 <a
                   href={fileUrl}
                   download={doc.docType}
-                  className="px-3 py-1.5 rounded-lg bg-[#D5E24A] hover:bg-[#C6D43B] text-[#101817] text-xs font-semibold flex items-center gap-1.5"
+                  className="ob-clay-btn-lime px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Download
@@ -358,20 +373,21 @@ export function DocumentViewerModal({
           </div>
 
           {showCompare && canCompare && (
-            <div className="flex flex-col items-center justify-center p-3 bg-white/60 overflow-auto">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#4C5E57] mb-2">
+            <div className="flex flex-col items-center justify-center p-4 bg-[#14201D] overflow-auto">
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#D5E24A] mb-3">
                 Profile Photo (Selfie)
               </span>
               {isSelfieLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin text-[#4C5E57]" />
+                <Loader2 className="h-5 w-5 animate-spin text-[#D5E24A]" />
               ) : selfieUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={selfieUrl}
                   alt="Profile Photo"
-                  className="max-h-[52vh] max-w-full rounded-xl object-contain border border-[#A3B197]/40 bg-white"
+                  className="max-h-[52vh] max-w-full rounded-xl object-contain border border-white/15 bg-[#0B1211]"
                 />
               ) : (
-                <p className="text-xs text-[#4C5E57]">Could not load profile photo.</p>
+                <p className="text-xs text-[#A5B7AE]">Could not load profile photo.</p>
               )}
             </div>
           )}
@@ -381,7 +397,7 @@ export function DocumentViewerModal({
         {showRejectBar && canReview && onReject && (
           <form
             onSubmit={handleRejectSubmit}
-            className="border-t border-[#D94B45]/30 bg-[#FEF2F2] px-4 py-3 space-y-2.5"
+            className="border-t border-[#C83731]/25 bg-[#FEF2F2] px-4 sm:px-5 py-3.5 space-y-2.5"
           >
             <div className="flex flex-wrap gap-1.5">
               {REJECTION_REASON_PRESETS.map((preset) => (
@@ -394,8 +410,8 @@ export function DocumentViewerModal({
                   }}
                   className={`px-2.5 py-1 rounded-full border text-[10.5px] font-semibold transition-colors ${
                     rejectReason === preset
-                      ? 'bg-[#D94B45] text-white border-[#D94B45]'
-                      : 'bg-white text-[#263431] border-[#D94B45]/35 hover:bg-[#FEE2E2]'
+                      ? 'bg-[#C83731] text-white border-[#C83731]'
+                      : 'bg-white text-[#101817] border-[#C83731]/30 hover:bg-[#FEE2E2]'
                   }`}
                 >
                   {preset}
@@ -411,59 +427,54 @@ export function DocumentViewerModal({
                   if (rejectValidation) setRejectValidation('');
                 }}
                 placeholder="Reason sent to crew app…"
-                className="flex-1 rounded-lg border border-[#A3B197]/60 bg-white px-3 py-2 text-xs text-[#101817] outline-none focus:border-[#D94B45]"
+                className="ob-input flex-1 rounded-xl px-3 py-2 text-xs"
               />
               <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="submit"
-                  disabled={isReviewing}
-                  className="px-3.5 py-2 rounded-lg bg-[#D94B45] hover:bg-[#C03D37] text-white text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
-                >
-                  {isReviewing && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                <Button type="submit" variant="danger" size="sm" loading={isReviewing}>
                   Confirm Reject
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
                   onClick={() => setShowRejectBar(false)}
                   disabled={isReviewing}
-                  className="px-3 py-2 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#263431]"
                 >
                   Cancel
-                </button>
+                </Button>
               </div>
             </div>
             {rejectValidation && (
-              <p className="text-[11px] font-medium text-[#C03D37]">{rejectValidation}</p>
+              <p className="text-[11px] font-medium text-[#C83731]">{rejectValidation}</p>
             )}
           </form>
         )}
 
         {/* Footer Actions & Navigation */}
-        <div className="px-4 py-3 border-t border-[#A3B197]/35 bg-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3.5 border-t border-[#101817]/10 bg-white flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {docs.length > 1 && onSelectDoc && (
               <>
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="xs"
                   onClick={goPrev}
                   disabled={!hasPrev}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#101817] hover:bg-[#EAF2EF] disabled:opacity-40 inline-flex items-center gap-1"
+                  leftIcon={<ChevronLeft className="h-3.5 w-3.5" />}
                 >
-                  <ChevronLeft className="h-3.5 w-3.5" />
                   Prev
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="xs"
                   onClick={goNext}
                   disabled={!hasNext}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#A3B197]/50 bg-white text-xs font-semibold text-[#101817] hover:bg-[#EAF2EF] disabled:opacity-40 inline-flex items-center gap-1"
+                  rightIcon={<ChevronRight className="h-3.5 w-3.5" />}
                 >
                   Next
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
+                </Button>
               </>
             )}
-            <span className="hidden lg:inline text-[10.5px] text-[#4C5E57] ml-2">
+            <span className="hidden lg:inline text-[11px] text-[#52645D] ml-2">
               Shortcuts: ← / → navigate · A accept · R reject
             </span>
           </div>
@@ -475,35 +486,31 @@ export function DocumentViewerModal({
             {canReview ? (
               <>
                 {onReject && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="outline-danger"
+                    size="sm"
                     onClick={() => setShowRejectBar((v) => !v)}
                     disabled={isReviewing}
-                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#D94B45]/10 text-[#D94B45] border border-[#D94B45]/40 text-xs font-bold inline-flex items-center gap-1.5 disabled:opacity-50"
+                    leftIcon={<XCircle className="h-3.5 w-3.5" />}
                   >
-                    <XCircle className="h-3.5 w-3.5" />
                     Reject
-                  </button>
+                  </Button>
                 )}
                 {onAccept && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="success"
+                    size="sm"
                     onClick={() => onAccept(doc)}
-                    disabled={isReviewing}
-                    className="px-4 py-2 rounded-lg bg-[#23865A] hover:bg-[#1C6D49] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm disabled:opacity-50"
+                    loading={isReviewing}
+                    leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
                   >
-                    {isReviewing ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                    )}
                     Accept{hasNext ? ' & Next' : ''}
-                  </button>
+                  </Button>
                 )}
               </>
             ) : (
-              <span className="text-xs font-semibold text-[#1B744C] inline-flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" />
+              <span className="text-xs font-bold text-[#1B744C] inline-flex items-center gap-1.5">
+                <CheckCircle2 className="h-4 w-4" />
                 {doc.status === 'ACCEPTED' ? 'Accepted & Locked' : formatLabel(doc.status)}
               </span>
             )}

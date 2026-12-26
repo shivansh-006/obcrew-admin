@@ -3,9 +3,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ShieldCheck, Users } from 'lucide-react';
-import { microgrammaBold } from '@/lib/fonts';
 import { PendingKycReviewSection } from '@/components/crew/PendingKycReviewSection';
 import { ActiveCrewRosterSection } from '@/components/crew/ActiveCrewRosterSection';
+import { PageHeader, Surface, TableSkeleton, Tabs } from '@/components/ui';
 import type { ActiveRosterState, CrewManagementTab, PendingKycState } from '@/types/crew';
 
 const TABS: {
@@ -19,7 +19,13 @@ const TABS: {
 
 export default function CrewVerificationPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-xs text-[#78857F]">Loading crew operations…</div>}>
+    <Suspense
+      fallback={
+        <Surface variant="data">
+          <TableSkeleton rows={5} cols={6} />
+        </Surface>
+      }
+    >
       <CrewManagementContent />
     </Suspense>
   );
@@ -62,61 +68,25 @@ function CrewManagementContent() {
     }
   }, [searchParams]);
 
-  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      e.preventDefault();
-      const nextIndex = e.key === 'ArrowRight' ? (index + 1) % TABS.length : (index - 1 + TABS.length) % TABS.length;
-      setActiveTab(TABS[nextIndex].id);
-    }
-  };
-
   return (
     <div className="space-y-6">
-      {/* Page Title & Tab Navigation */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#A3B197]/40 pb-4">
-        <div>
-          <h1 className={`${microgrammaBold.className} text-xl font-bold text-[#2A2720] tracking-wide`}>
-            Crew Management &amp; Verification
-          </h1>
-          <p className="text-xs text-[#78857F] mt-1">
-            Verify pending crew onboarding and manage active drivers and roadside mechanics.
-          </p>
-        </div>
+      <PageHeader
+        kicker="Workforce & Fleet · Verification"
+        title="Crew"
+        accentTitle="Management"
+        description="Verify pending crew KYC documents and manage active chauffeurs and roadside mechanics."
+      />
 
-        <div
-          role="tablist"
-          aria-label="Crew management views"
-          className="inline-flex items-center gap-1 p-1 bg-white border border-[#A3B197]/50 rounded-xl shadow-sm self-start lg:self-auto"
-        >
-          {TABS.map((tab, index) => {
-            const Icon = tab.icon;
-            const isSelected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                id={`crew-tab-${tab.id}`}
-                role="tab"
-                type="button"
-                aria-selected={isSelected}
-                aria-controls={`crew-tabpanel-${tab.id}`}
-                tabIndex={isSelected ? 0 : -1}
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(e) => handleTabKeyDown(e, index)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all ${
-                  isSelected
-                    ? 'bg-[#101817] text-[#D5E24A] shadow-sm'
-                    : 'text-[#78857F] hover:text-[#2A2720] hover:bg-[#EAF2EF]'
-                }`}
-              >
-                <Icon className={`h-3.5 w-3.5 ${isSelected ? 'text-[#D5E24A]' : 'text-[#839D92]'}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      <div className="flex items-center justify-between gap-4">
+        <Tabs
+          tabs={TABS}
+          value={activeTab}
+          onChange={setActiveTab}
+          ariaLabel="Crew management views"
+          idPrefix="crew-tab"
+        />
       </div>
 
-      {/* Tab Panels */}
       <div
         id="crew-tabpanel-pending"
         role="tabpanel"
